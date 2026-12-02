@@ -1,0 +1,12 @@
+# VAPE HOUSE API — block direct access to private files
+<FilesMatch "^(config|config\.example|db)\.php$|\.sql$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+Options -Indexes

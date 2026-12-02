@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <base href="/">
+  <title>Blog - Vape Insights, Guides & Updates | VAPE HOUSE Bangalore</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Precompiled Production Tailwind CSS -->
+  <link rel="stylesheet" href="/css/tailwind.min.css">
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="/css/styles.css">
+  
+  <style>
+    /* Specific Blog Page Styles */
+    .blog-filter-btn.active {
+      background-color: #181126 !important;
+      color: #FFFFFF !important;
+      border-color: #181126 !important;
+      box-shadow: 0 4px 14px rgba(24, 17, 38, 0.25);
+    }
+    .hero-shortcut-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hero-shortcut-pill:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(163, 255, 18, 0.4);
+      transform: translateX(-4px);
+    }
+    @keyframes subtleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-artwork {
+      animation: subtleFloat 6s ease-in-out infinite;
+    }
+    /* Smooth line clamps */
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="bg-[#FAF4ED] text-[#0B0D12] selection:bg-[#A3FF12] selection:text-[#0B0D12] min-h-screen flex flex-col justify-between font-sans antialiased">
+
+  <!-- =========================================================================
+       1. TOP ANNOUNCEMENT BAR (Exact match to reference)
+       ========================================================================= -->
+  <div class="bg-[#0B0D12] border-b border-white/[0.08] text-xs text-white/90 py-2.5 px-4 sm:px-8 relative z-50">
+    <div class="vh-topbar max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-y-2">
+      
+      <!-- Left trust badges -->
+      <div class="vh-topbar-badges flex flex-wrap items-center gap-4 sm:gap-6 text-[12px] font-medium tracking-wide">
+        
+        <!-- Badge 1: 25 Minutes Delivery -->
+        <div class="flex items-center gap-2 group cursor-pointer">
+          <svg class="w-4 h-4 text-[#A3FF12] icon-hover-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span class="group-hover:text-[#A3FF12] transition-colors" data-cms="global.topbar.span-25-minutes-delivery-in-bangalor">25 Minutes Delivery in Bangalore</span>
+        </div>
+
+        <span class="text-white/20 select-none hidden sm:inline">|</span>
+
+        <!-- Badge 2: 100% Authentic -->
+        <div class="flex items-center gap-2 group cursor-pointer">
+          <svg class="w-4 h-4 text-[#A3FF12] icon-hover-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <span class="group-hover:text-[#A3FF12] transition-colors" data-cms="global.topbar.span-100-authentic-products">100% Authentic Products</span>
+        </div>
+
+        <span class="text-white/20 select-none hidden md:inline">|</span>
+
+        <!-- Badge 3: Discreet Packaging -->
+        <div class="flex items-center gap-2 group cursor-pointer hidden md:flex">
+          <svg class="w-4 h-4 text-[#A3FF12] icon-hover-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+          <span class="group-hover:text-[#A3FF12] transition-colors" data-cms="global.topbar.span-discreet-secure-packaging">Discreet & Secure Packaging</span>
+        </div>
+      </div>
+
+      <!-- Right location selector -->
+      <div class="relative">
+        <button id="city-selector-trigger" class="flex items-center gap-1.5 text-xs font-semibold hover:text-[#A3FF12] transition-colors">
+          <svg class="w-3.5 h-3.5 text-white/70" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span id="city-current-name">Bangalore</span>
+          <svg class="w-3.5 h-3.5 text-white/60 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <!-- City Dropdown Menu -->
+        <div id="city-selector-menu" class="hidden absolute right-0 mt-2 w-40 bg-[#121620] border border-white/10 rounded-lg shadow-2xl py-1 text-xs z-50">
+          <button data-city="Bangalore" class="w-full text-left px-3 py-1.5 hover:bg-[#A3FF12]/10 hover:text-[#A3FF12] transition-colors flex items-center justify-between">
+            <span data-cms="global.topbar.span-bangalore">Bangalore</span>
+            <span class="text-[10px] text-[#A3FF12] font-bold" data-cms="global.topbar.span-25m-fast">25m Fast</span>
+          </button>
+          <button data-city="Mumbai" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-mumbai">Mumbai</button>
+          <button data-city="Delhi NCR" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-delhi-ncr">Delhi NCR</button>
+          <button data-city="Hyderabad" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-hyderabad">Hyderabad</button>
+          <button data-city="Chennai" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-chennai">Chennai</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       2. MAIN NAVIGATION HEADER (Exact match to reference)
+       ========================================================================= -->
+  <header class="bg-[#0B0D12] text-white sticky top-0 z-40 shadow-xl border-b border-white/[0.08]">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-8 h-18 sm:h-20 flex items-center justify-between">
+      
+      <!-- Brand Logo: VAPE HOUSE -->
+      <a href="/" class="flex items-center gap-1 group py-2" data-cms-href="global.header.link-vape-house.href">
+        <div class="relative">
+          <div class="font-display font-black italic tracking-tighter text-2xl sm:text-3xl leading-none flex items-center">
+            <span class="text-white pr-1" data-cms="global.header.span-vape">VAPE</span>
+            <span class="text-[#A3FF12] drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] filter brightness-100" data-cms="global.header.span-house">HOUSE</span>
+          </div>
+          <!-- Exact lime swoosh under HOUSE -->
+          <svg class="absolute -bottom-1 right-0 w-24 h-2 text-[#A3FF12] group-hover:scale-x-105 transition-transform" viewBox="0 0 100 8" fill="none">
+            <path d="M0 2C30 6 70 6 100 1C70 4 30 4 0 2Z" fill="currentColor"/>
+          </svg>
+        </div>
+      </a>
+
+      <!-- Center Navigation Links -->
+      <nav class="hidden md:flex items-center gap-1 lg:gap-2 font-medium text-[15px]">
+        <a href="/" class="px-4 py-2 text-white/80 hover:text-white font-medium transition-colors whitespace-nowrap" data-cms-href="global.header.link-home.href" data-cms="global.header.a-home">Home</a>
+        <div class="relative group">
+          <a href="/collections" class="flex items-center gap-1.5 px-4 py-2 text-white/80 hover:text-white font-medium transition-colors whitespace-nowrap" data-cms-href="global.header.link-collections.href">
+            <span data-cms="global.header.span-collections">Collections</span>
+            <svg class="w-4 h-4 opacity-60 group-hover:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </a>
+          <div class="header-dropdown p-2 bg-[#121620] border border-white/10 rounded-xl shadow-2xl">
+            <a href="/collections?category=disposable" class="block px-3 py-2 text-sm text-white/80 hover:bg-white/5 hover:text-[#A3FF12] rounded-lg" data-cms-href="global.header.link-disposable-vapes.href" data-cms="global.header.a-disposable-vapes">Disposable Vapes</a>
+            <a href="/collections?category=reusable" class="block px-3 py-2 text-sm text-white/80 hover:bg-white/5 hover:text-[#A3FF12] rounded-lg" data-cms-href="global.header.link-reusable-vape-kits.href" data-cms="global.header.a-reusable-vape-kits">Reusable Vape Kits</a>
+            <a href="/collections?category=salts" class="block px-3 py-2 text-sm text-white/80 hover:bg-white/5 hover:text-[#A3FF12] rounded-lg" data-cms-href="global.header.link-nicotine-salts.href" data-cms="global.header.a-nicotine-salts">Nicotine Salts</a>
+            <a href="/collections?category=pods" class="block px-3 py-2 text-sm text-white/80 hover:bg-white/5 hover:text-[#A3FF12] rounded-lg" data-cms-href="global.header.link-replacement-pods.href" data-cms="global.header.a-replacement-pods">Replacement Pods</a>
+          </div>
+        </div>
+        <a href="/deals" class="px-4 py-2 text-white/80 hover:text-white font-medium transition-colors whitespace-nowrap" data-cms-href="global.header.link-offers-deals.href" data-cms="global.header.a-offers-deals">Offers &amp; Deals</a>
+        <a href="/blog" class="bg-[#8B00FF] text-white px-5 py-2 rounded-full font-semibold shadow-md shadow-[#8B00FF]/25 hover:bg-[#7a00e0] transition-all whitespace-nowrap" data-cms-href="global.header.link-blog.href" data-cms="global.header.a-blog">Blog</a>
+        <a href="/about" class="px-4 py-2 text-white/80 hover:text-white font-medium transition-colors whitespace-nowrap" data-cms-href="global.header.link-about.href" data-cms="global.header.a-about">About</a>
+        <a href="/contact" class="px-4 py-2 text-white/80 hover:text-white font-medium transition-colors whitespace-nowrap" data-cms-href="global.header.link-contact.href" data-cms="global.header.a-contact">Contact</a>
+      </nav>
+
+      <!-- Right Utility Actions -->
+      <div class="flex items-center gap-3 sm:gap-5">
+        <!-- Divider -->
+        <span class="w-[1px] h-6 bg-white/10 hidden sm:block"></span>
+
+        <!-- Search Icon -->
+        <button id="btn-search-trigger" class="p-2 text-white/80 hover:text-[#A3FF12] hover:scale-110 transition-all" title="Search">
+          <svg class="w-5 h-5 icon-hover-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </button>
+
+        <!-- User Profile Icon -->
+        <button class="p-2 text-white/80 hover:text-[#A3FF12] hover:scale-110 transition-all" title="My Account">
+          <svg class="w-5 h-5 icon-hover-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+        </button>
+
+        <!-- Shopping Cart Icon with Lime Badge -->
+        <a href="/collections" id="btn-cart-nav" class="relative p-2 text-white/80 hover:text-[#A3FF12] hover:scale-110 transition-all" title="Shopping Cart" data-cms-href="global.header.link-link.href">
+          <svg class="w-5 h-5 icon-hover-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span id="cart-badge-count" class="absolute -top-1 -right-1 bg-[#A3FF12] text-[#0B0D12] text-[11px] font-black w-4.5 h-4.5 rounded-full flex items-center justify-center shadow-sm">0</span>
+        </a>
+        <!-- Mobile Menu Toggle -->
+        <button id="vh-menu-toggle" class="md:hidden p-2 text-white/80 hover:text-white" aria-label="Open menu" aria-expanded="false">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+
+    </div>
+    <!-- Mobile Navigation Drawer -->
+    <div id="vh-mobile-nav" class="hidden md:hidden bg-[#0B0D12] border-t border-white/10 px-6 py-4 space-y-1">
+      <a href="/" class="block py-2 text-white/80 hover:text-[#A3FF12]" data-cms-href="global.header.link-home-2.href" data-cms="global.header.a-home-2">Home</a>
+      <a href="/collections" class="block py-2 text-white/80 hover:text-[#A3FF12]" data-cms-href="global.header.link-collections-2.href" data-cms="global.header.a-collections">Collections</a>
+      <a href="/deals" class="block py-2 text-white/80 hover:text-[#A3FF12]" data-cms-href="global.header.link-offers-deals-2.href" data-cms="global.header.a-offers-deals-2">Offers &amp; Deals</a>
+      <a href="/blog" class="block py-2 text-[#A3FF12] font-bold" data-cms-href="global.header.link-blog-2.href" data-cms="global.header.a-blog-2">Blog</a>
+      <a href="/about" class="block py-2 text-white/80 hover:text-[#A3FF12]" data-cms-href="global.header.link-about-2.href" data-cms="global.header.a-about-2">About</a>
+      <a href="/contact" class="block py-2 text-white/80 hover:text-[#A3FF12]" data-cms-href="global.header.link-contact-2.href" data-cms="global.header.a-contact-2">Contact</a>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       3. EDITORIAL HERO SECTION ("Vape Insights, Guides & Updates")
+       ========================================================================= -->
+  <section class="relative overflow-hidden bg-[#0A0312] border-b border-purple-900/20" style="background: radial-gradient(ellipse at 65% 50%, #2f0b48 0%, #1c072e 40%, #0f041b 75%, #080310 100%);">
+    
+    <!-- Subtle ambient lighting blobs -->
+    <div class="absolute -top-32 left-1/4 w-96 h-96 bg-purple-600/15 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-0 right-1/4 w-[500px] h-64 bg-[#8B00FF]/15 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-8 py-12 sm:py-16 lg:py-20 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-4 items-center">
+        
+        <!-- Left: Headline & Intro Text (5 cols) -->
+        <div class="lg:col-span-5 space-y-4 sm:space-y-6 text-center lg:text-left">
+          <!-- Tag with lime line -->
+          <div class="inline-flex items-center gap-2.5 text-xs font-black uppercase tracking-[0.2em] text-white/90 justify-center lg:justify-start">
+            <span class="w-7 h-[3px] bg-[#A3FF12] rounded-full"></span>
+            <span data-cms="blog.s1.1">OUR BLOG</span>
+          </div>
+
+          <!-- Bold Display Headline -->
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-[1.1] font-display">
+            <span data-cms="blog.s1.2">Vape Insights,</span><br>
+            <span class="text-[#A3FF12] drop-shadow-[0_0_24px_rgba(163,255,18,0.45)]" data-cms="blog.s1.3">Guides &amp; Updates</span>
+          </h1>
+
+          <!-- Subtitle copy -->
+          <p class="text-gray-300 text-sm sm:text-base leading-relaxed max-w-lg mx-auto lg:mx-0" data-cms="blog.s1.4">
+            Explore helpful guides, product insights, care tips and the latest from the vaping world.
+          </p>
+
+          <!-- Explore Articles Button -->
+          <div class="pt-2">
+            <a href="#featured-article" class="inline-flex items-center gap-2.5 bg-[#A3FF12] text-[#0B0D12] font-black px-7 py-3.5 rounded-full hover:bg-[#8ee600] hover:scale-105 active:scale-95 transition-all shadow-xl shadow-[#A3FF12]/25 text-sm sm:text-base group">
+              <span data-cms="blog.s1.5">Explore Articles</span>
+              <span class="group-hover:translate-x-1 transition-transform text-lg leading-none">→</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Center: Angled Metallic Vape Pen Showcase (4 cols) -->
+        <div class="lg:col-span-4 flex items-center justify-center relative my-4 lg:my-0">
+          <div class="relative w-full max-w-[340px] sm:max-w-[400px] float-artwork">
+            <img 
+              src="/uploads/cms/202611-ee71a39f686860bc.webp" 
+              alt="Purple vape device with glowing neon lights and smoke." 
+              class="w-full h-auto drop-shadow-[0_15px_35px_rgba(139,0,255,0.35)] object-contain select-none"
+              loading="eager" data-cms="blog.s1.6"
+            >
+          </div>
+        </div>
+
+        <!-- Far Right: Floating Category Shortcut Pills (3 cols) -->
+        <div class="lg:col-span-3 flex flex-col gap-3 max-w-xs mx-auto lg:mx-0 lg:ml-auto w-full">
+          
+          <!-- Shortcut 1: Guides -->
+          <button onclick="filterBlogCategory('guides')" class="hero-shortcut-pill w-full px-4 py-3 rounded-full flex items-center gap-3.5 text-left text-white group cursor-pointer">
+            <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-[#A3FF12] group-hover:scale-110 transition-transform flex-shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+              </svg>
+            </div>
+            <span class="text-xs sm:text-sm font-semibold text-gray-200 group-hover:text-white transition-colors" data-cms="blog.s1.7">Guides</span>
+          </button>
+
+          <!-- Shortcut 2: Product Insights -->
+          <button onclick="filterBlogCategory('insights')" class="hero-shortcut-pill w-full px-4 py-3 rounded-full flex items-center gap-3.5 text-left text-white group cursor-pointer">
+            <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-[#A3FF12] group-hover:scale-110 transition-transform flex-shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+              </svg>
+            </div>
+            <span class="text-xs sm:text-sm font-semibold text-gray-200 group-hover:text-white transition-colors" data-cms="blog.s1.8">Product Insights</span>
+          </button>
+
+          <!-- Shortcut 3: Tips & Maintenance -->
+          <button onclick="filterBlogCategory('tips')" class="hero-shortcut-pill w-full px-4 py-3 rounded-full flex items-center gap-3.5 text-left text-white group cursor-pointer">
+            <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-[#A3FF12] group-hover:scale-110 transition-transform flex-shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+            </div>
+            <span class="text-xs sm:text-sm font-semibold text-gray-200 group-hover:text-white transition-colors" data-cms="blog.s1.9">Tips &amp; Maintenance</span>
+          </button>
+
+          <!-- Shortcut 4: Industry Updates -->
+          <button onclick="filterBlogCategory('updates')" class="hero-shortcut-pill w-full px-4 py-3 rounded-full flex items-center gap-3.5 text-left text-white group cursor-pointer">
+            <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-[#A3FF12] group-hover:scale-110 transition-transform flex-shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+              </svg>
+            </div>
+            <span class="text-xs sm:text-sm font-semibold text-gray-200 group-hover:text-white transition-colors" data-cms="blog.s1.10">Industry Updates</span>
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       4. FEATURED ARTICLE SECTION (Horizontal 2-Column Card)
+       ========================================================================= -->
+  <section id="featured-article" class="py-10 sm:py-14 px-4 sm:px-8">
+    <div class="max-w-[1600px] mx-auto">
+      
+      <div onclick="openArticleModal('featured')" class="bg-white rounded-3xl p-5 sm:p-7 lg:p-8 border border-gray-100 shadow-[0_4px_25px_rgba(0,0,0,0.04)] hover:shadow-[0_16px_40px_rgba(0,0,0,0.09)] transition-all duration-300 group cursor-pointer">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+          
+          <!-- Image (5 cols) -->
+          <div class="lg:col-span-5 overflow-hidden rounded-2xl bg-[#130722] aspect-[16/10] sm:aspect-[1.8/1] lg:aspect-[1.85/1] relative">
+            <img 
+              src="/uploads/cms/202611-463b358fbce26fc5.webp" 
+              alt="Two purple vape devices on a rocky surface with dramatic purple lighting." 
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 select-none" data-cms="blog.featured-article.1"
+            >
+          </div>
+
+          <!-- Content (7 cols) -->
+          <div class="lg:col-span-7 flex flex-col justify-between py-1 sm:py-2">
+            <div>
+              <!-- FEATURED badge -->
+              <span class="inline-block bg-[#ECFCCB] text-[#65A30D] text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-md mb-3" data-cms="blog.featured-article.2">
+                FEATURED
+              </span>
+
+              <!-- Title -->
+              <h2 class="text-xl sm:text-2xl lg:text-[28px] font-extrabold text-[#0B0D12] tracking-tight leading-snug group-hover:text-[#8B00FF] transition-colors" data-cms="blog.featured-article.3">
+                A Beginner’s Guide to Vaping: What You Need to Know
+              </h2>
+
+              <!-- Excerpt -->
+              <p class="text-gray-500 text-sm sm:text-base leading-relaxed mt-3 max-w-2xl" data-cms="blog.featured-article.4">
+                New to vaping? Learn the basics, from device types to essentials, and find the right start for your vaping journey.
+              </p>
+            </div>
+
+            <!-- Meta Row -->
+            <div class="mt-6 pt-5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm text-gray-500 font-medium">
+              <div class="flex items-center gap-4 sm:gap-6">
+                <!-- Date -->
+                <div class="flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                  </svg>
+                  <span data-cms="blog.featured-article.5">Mar 10, 2026</span>
+                </div>
+
+                <span class="text-gray-300">|</span>
+
+                <!-- Reading time -->
+                <div class="flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  <span data-cms="blog.featured-article.6">5 min read</span>
+                </div>
+              </div>
+
+              <!-- Read Article link -->
+              <div class="flex items-center gap-1 font-bold text-[#8B00FF] group-hover:translate-x-1 transition-transform">
+                <span data-cms="blog.featured-article.7">Read Article</span>
+                <span class="text-base leading-none">→</span>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       5. CATEGORY FILTER TABS BAR
+       ========================================================================= -->
+  <section class="pb-6 px-4 sm:px-8">
+    <div class="max-w-[1600px] mx-auto">
+      <div class="flex items-center gap-2.5 sm:gap-3 overflow-x-auto pb-2 scrollbar-none" id="category-filter-bar">
+        
+        <!-- All Articles (Active by default) -->
+        <button onclick="filterBlogCategory('all')" data-cat="all" class="blog-filter-btn active whitespace-nowrap px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold border transition-all cursor-pointer flex items-center gap-2">
+          <span data-cms="blog.s3.1">All Articles</span>
+        </button>
+
+        <!-- Vaping Guides -->
+        <button onclick="filterBlogCategory('guides')" data-cat="guides" class="blog-filter-btn whitespace-nowrap bg-white text-gray-700 hover:text-black border-gray-200 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold border transition-all cursor-pointer flex items-center gap-2 hover:border-gray-400">
+          <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+          <span data-cms="blog.s3.2">Vaping Guides</span>
+        </button>
+
+        <!-- Product Insights -->
+        <button onclick="filterBlogCategory('insights')" data-cat="insights" class="blog-filter-btn whitespace-nowrap bg-white text-gray-700 hover:text-black border-gray-200 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold border transition-all cursor-pointer flex items-center gap-2 hover:border-gray-400">
+          <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+          </svg>
+          <span data-cms="blog.s3.3">Product Insights</span>
+        </button>
+
+        <!-- Tips & Maintenance -->
+        <button onclick="filterBlogCategory('tips')" data-cat="tips" class="blog-filter-btn whitespace-nowrap bg-white text-gray-700 hover:text-black border-gray-200 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold border transition-all cursor-pointer flex items-center gap-2 hover:border-gray-400">
+          <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span data-cms="blog.s3.4">Tips &amp; Maintenance</span>
+        </button>
+
+        <!-- Industry Updates -->
+        <button onclick="filterBlogCategory('updates')" data-cat="updates" class="blog-filter-btn whitespace-nowrap bg-white text-gray-700 hover:text-black border-gray-200 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold border transition-all cursor-pointer flex items-center gap-2 hover:border-gray-400">
+          <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/>
+          </svg>
+          <span data-cms="blog.s3.5">Industry Updates</span>
+        </button>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       6. BLOG CARDS GRID (3 Columns x 2 Rows = 6 Articles)
+       ========================================================================= -->
+  <section class="py-6 px-4 sm:px-8">
+    <div class="max-w-[1600px] mx-auto">
+      
+      <div id="blog-articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+        
+        <!-- CARD 1 -->
+        <article data-category="guides" onclick="openArticleModal('card-1')" class="blog-article-card bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-[0_2px_15px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 flex flex-col group cursor-pointer">
+          <!-- Card Image Container -->
+          <div class="w-full h-48 sm:h-52 overflow-hidden bg-[#180a2a] relative">
+            <img 
+              src="/uploads/cms/202611-ffe5531c1ee89a7a.webp" 
+              alt="E-liquid bottle filling a vape tank against a purple background." 
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 select-none" data-cms="blog.s4.1"
+            >
+          </div>
+
+          <!-- Card Content Body -->
+          <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="inline-block bg-[#ECFCCB] text-[#65A30D] text-[10px] sm:text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md mb-3" data-cms="blog.s4.2">
+                VAPING GUIDES
+              </span>
+              <h3 class="font-extrabold text-base sm:text-lg text-[#0B0D12] tracking-tight leading-snug group-hover:text-[#8B00FF] transition-colors mb-2 line-clamp-2" data-cms="blog.s4.3">
+                How to Choose the Right E-Liquid for Your Device
+              </h3>
+              <p class="text-gray-500 text-xs sm:text-sm leading-relaxed line-clamp-2 mb-4" data-cms="blog.s4.4">
+                A simple guide to finding the right e-liquid flavour, nicotine strength, and ratio.
+              </p>
+            </div>
+
+            <!-- Card Bottom Meta -->
+            <div class="border-t border-gray-100 pt-4 flex items-center justify-between text-xs text-gray-500 font-medium">
+              <div class="flex items-center gap-2">
+                <span data-cms="blog.s4.5">Mar 08, 2026</span>
+                <span class="text-gray-300">·</span>
+                <span data-cms="blog.s4.6">4 min read</span>
+              </div>
+              <div class="flex items-center gap-1 font-bold text-[#8B00FF] group-hover:translate-x-1 transition-transform">
+                <span data-cms="blog.s4.7">Read Article</span>
+                <span class="text-base leading-none">→</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 2 -->
+        <article data-category="insights" onclick="openArticleModal('card-2')" class="blog-article-card bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-[0_2px_15px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 flex flex-col group cursor-pointer">
+          <!-- Card Image Container -->
+          <div class="w-full h-48 sm:h-52 overflow-hidden bg-[#180a2a] relative">
+            <img 
+              src="/uploads/cms/202611-a47ea828b9e2644b.webp" 
+              alt="Two purple vape devices on dark rocks with vibrant purple lighting." 
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 select-none" data-cms="blog.s4.8"
+            >
+          </div>
+
+          <!-- Card Content Body -->
+          <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="inline-block bg-[#ECFCCB] text-[#65A30D] text-[10px] sm:text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md mb-3" data-cms="blog.s4.9">
+                PRODUCT INSIGHTS
+              </span>
+              <h3 class="font-extrabold text-base sm:text-lg text-[#0B0D12] tracking-tight leading-snug group-hover:text-[#8B00FF] transition-colors mb-2 line-clamp-2" data-cms="blog.s4.10">
+                Disposable vs. Reusable Vapes: Which One Suits You?
+              </h3>
+              <p class="text-gray-500 text-xs sm:text-sm leading-relaxed line-clamp-2 mb-4" data-cms="blog.s4.11">
+                Compare the key differences, benefits, and which option fits your vaping style.
+              </p>
+            </div>
+
+            <!-- Card Bottom Meta -->
+            <div class="border-t border-gray-100 pt-4 flex items-center justify-between text-xs text-gray-500 font-medium">
+              <div class="flex items-center gap-2">
+                <span data-cms="blog.s4.12">Mar 05, 2026</span>
+                <span class="text-gray-300">·</span>
+                <span data-cms="blog.s4.13">5 min read</span>
+              </div>
+              <div class="flex items-center gap-1 font-bold text-[#8B00FF] group-hover:translate-x-1 transition-transform">
+                <span data-cms="blog.s4.14">Read Article</span>
+                <span class="text-base leading-none">→</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 3 -->
+        <article data-category="tips" onclick="openArticleModal('card-3')" class="blog-article-card bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-[0_2px_15px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 flex flex-col group cursor-pointer">
+          <!-- Card Image Container -->
+          <div class="w-full h-48 sm:h-52 overflow-hidden bg-[#180a2a] relative">
+            <img 
+              src="/uploads/cms/202611-7d0c9f6d90ed4d00.webp" 
+              alt="Vape coil on a purple background." 
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 select-none" data-cms="blog.s4.15"
+            >
+          </div>
+
+          <!-- Card Content Body -->
+          <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="inline-block bg-[#ECFCCB] text-[#65A30D] text-[10px] sm:text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md mb-3" data-cms="blog.s4.16">
+                TIPS &amp; MAINTENANCE
+              </span>
+              <h3 class="font-extrabold text-base sm:text-lg text-[#0B0D12] tracking-tight leading-snug group-hover:text-[#8B00FF] transition-colors mb-2 line-clamp-2" data-cms="blog.s4.17">
+                Vape Care 101: Simple Tips to Keep Your Device in Top Condition
+              </h3>
+              <p class="text-gray-500 text-xs sm:text-sm leading-relaxed line-clamp-2 mb-4" data-cms="blog.s4.18">
+                Easy maintenance tips to extend the life of your vape and enjoy a consistent experience.
+              </p>
+            </div>
+
+            <!-- Card Bottom Meta -->
+            <div class="border-t border-gray-100 pt-4 flex items-center justify-between text-xs text-gray-500 font-medium">
+              <div class="flex items-center gap-2">
+                <span data-cms="blog.s4.19">Mar 02, 2026</span>
+                <span class="text-gray-300">·</span>
+                <span data-cms="blog.s4.20">3 min read</span>
+              </div>
+              <div class="flex items-center gap-1 font-bold text-[#8B00FF] group-hover:translate-x-1 transition-transform">
+                <span data-cms="blog.s4.21">Read Article</span>
+                <span class="text-base leading-none">→</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 4 -->
+        <article data-category="guides" onclick="openArticleModal('card-4')" class="blog-article-card bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-[0_2px_15px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 flex flex-col group cursor-pointer">
+          <!-- Card Image Container -->
+          <div class="w-full h-48 sm:h-52 overflow-hidden bg-[#180a2a] relative">
+            <img 
+              src="/uploads/cms/202611-12491ff1ffa0accf.webp" 
+              alt="Purple smoke swirling against a dark background." 
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 select-none" data-cms="blog.s4.22"
+            >
+          </div>
+
+          <!-- Card Content Body -->
+          <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="inline-block bg-[#ECFCCB] text-[#65A30D] text-[10px] sm:text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md mb-3" data-cms="blog.s4.23">
+                VAPING GUIDES
+              </span>
+              <h3 class="font-extrabold text-base sm:text-lg text-[#0B0D12] tracking-tight leading-snug group-hover:text-[#8B00FF] transition-colors mb-2 line-clamp-2" data-cms="blog.s4.24">
+                Understanding Nicotine Strengths: A Quick Guide
+              </h3>
+              <p class="text-gray-500 text-xs sm:text-sm leading-relaxed line-clamp-2 mb-4" data-cms="blog.s4.25">
+                A beginner-friendly look at nicotine levels and how to choose what’s right for you.
+              </p>
+            </div>
+
+            <!-- Card Bottom Meta -->
+            <div class="border-t border-gray-100 pt-4 flex items-center justify-between text-xs text-gray-500 font-medium">
+              <div class="flex items-center gap-2">
+                <span data-cms="blog.s4.26">Feb 27, 2026</span>
+                <span class="text-gray-300">·</span>
+                <span data-cms="blog.s4.27">4 min read</span>
+              </div>
+              <div class="flex items-center gap-1 font-bold text-[#8B00FF] group-hover:translate-x-1 transition-transform">
+                <span data-cms="blog.s4.28">Read Article</span>
+                <span class="text-base leading-none">→</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 5 -->
+        <article data-category="insights" onclick="openArticleModal('card-5')" class="blog-article-card bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-[0_2px_15px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 flex flex-col group cursor-pointer">
+          <!-- Card Image Container -->
+          <div class="w-full h-48 sm:h-52 overflow-hidden bg-[#180a2a] relative">
+            <img 
+              src="/uploads/cms/202611-95f1d0e12ae21548.webp" 
+              alt="Three colorful e-liquid bottles with mango, strawberries, and ice cubes on a purple background." 
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 select-none" data-cms="blog.s4.29"
+            >
+          </div>
+
+          <!-- Card Content Body -->
+          <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="inline-block bg-[#ECFCCB] text-[#65A30D] text-[10px] sm:text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md mb-3" data-cms="blog.s4.30">
+                PRODUCT INSIGHTS
+              </span>
+              <h3 class="font-extrabold text-base sm:text-lg text-[#0B0D12] tracking-tight leading-snug group-hover:text-[#8B00FF] transition-colors mb-2 line-clamp-2" data-cms="blog.s4.31">
+                Top Vape Flavours to Try in 2026
+              </h3>
+              <p class="text-gray-500 text-xs sm:text-sm leading-relaxed line-clamp-2 mb-4" data-cms="blog.s4.32">
+                Explore popular and trending vape flavours loved by vapers this year.
+              </p>
+            </div>
+
+            <!-- Card Bottom Meta -->
+            <div class="border-t border-gray-100 pt-4 flex items-center justify-between text-xs text-gray-500 font-medium">
+              <div class="flex items-center gap-2">
+                <span data-cms="blog.s4.33">Feb 24, 2026</span>
+                <span class="text-gray-300">·</span>
+                <span data-cms="blog.s4.34">5 min read</span>
+              </div>
+              <div class="flex items-center gap-1 font-bold text-[#8B00FF] group-hover:translate-x-1 transition-transform">
+                <span data-cms="blog.s4.35">Read Article</span>
+                <span class="text-base leading-none">→</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 6 -->
+        <article data-category="updates" onclick="openArticleModal('card-6')" class="blog-article-card bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-[0_2px_15px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 flex flex-col group cursor-pointer">
+          <!-- Card Image Container -->
+          <div class="w-full h-48 sm:h-52 overflow-hidden bg-[#180a2a] relative">
+            <img 
+              src="/uploads/cms/202611-5e661d1fe4cc3d48.webp" 
+              alt="Neon Vape House sign on a modern storefront with purple and yellow-green lighting." 
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 select-none" data-cms="blog.s4.36"
+            >
+          </div>
+
+          <!-- Card Content Body -->
+          <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="inline-block bg-[#ECFCCB] text-[#65A30D] text-[10px] sm:text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md mb-3" data-cms="blog.s4.37">
+                INDUSTRY UPDATES
+              </span>
+              <h3 class="font-extrabold text-base sm:text-lg text-[#0B0D12] tracking-tight leading-snug group-hover:text-[#8B00FF] transition-colors mb-2 line-clamp-2" data-cms="blog.s4.38">
+                What’s New at VapeHouse? Latest Arrivals &amp; Updates
+              </h3>
+              <p class="text-gray-500 text-xs sm:text-sm leading-relaxed line-clamp-2 mb-4" data-cms="blog.s4.39">
+                Check out the newest devices, flavours, and deals now available at VapeHouse.
+              </p>
+            </div>
+
+            <!-- Card Bottom Meta -->
+            <div class="border-t border-gray-100 pt-4 flex items-center justify-between text-xs text-gray-500 font-medium">
+              <div class="flex items-center gap-2">
+                <span data-cms="blog.s4.40">Feb 20, 2026</span>
+                <span class="text-gray-300">·</span>
+                <span data-cms="blog.s4.41">3 min read</span>
+              </div>
+              <div class="flex items-center gap-1 font-bold text-[#8B00FF] group-hover:translate-x-1 transition-transform">
+                <span data-cms="blog.s4.42">Read Article</span>
+                <span class="text-base leading-none">→</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- Simple Pagination -->
+      <div class="mt-12 flex items-center justify-center gap-2">
+        <button class="px-4 py-2 rounded-full border border-gray-200 bg-white text-gray-500 hover:text-black hover:border-gray-300 text-xs sm:text-sm font-semibold transition-colors disabled:opacity-40 cursor-pointer" disabled data-cms="blog.s4.43">
+          ← Prev
+        </button>
+        <button class="w-10 h-10 rounded-full bg-[#181126] text-white font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center">
+          1
+        </button>
+        <button class="w-10 h-10 rounded-full border border-gray-200 bg-white text-gray-700 hover:text-black hover:border-gray-300 font-bold text-xs sm:text-sm flex items-center justify-center transition-colors">
+          2
+        </button>
+        <button class="w-10 h-10 rounded-full border border-gray-200 bg-white text-gray-700 hover:text-black hover:border-gray-300 font-bold text-xs sm:text-sm flex items-center justify-center transition-colors">
+          3
+        </button>
+        <button class="px-4 py-2 rounded-full border border-gray-200 bg-white text-gray-700 hover:text-black hover:border-gray-300 text-xs sm:text-sm font-semibold transition-colors cursor-pointer" data-cms="blog.s4.44">
+          Next →
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       7. NEWSLETTER BANNER ("Stay in the Loop!")
+       ========================================================================= -->
+  <section class="py-10 sm:py-14 px-4 sm:px-8">
+    <div class="max-w-[1600px] mx-auto">
+      
+      <div class="rounded-3xl p-6 sm:p-8 lg:p-10 shadow-xl border border-purple-800/30 relative overflow-hidden" style="background: linear-gradient(135deg, #20083b 0%, #350f5c 50%, #1a0631 100%);">
+        
+        <!-- Ambient purple light -->
+        <div class="absolute -right-20 -top-20 w-80 h-80 bg-[#8B00FF]/25 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6 sm:gap-8">
+          
+          <!-- Left: Bell Icon & Copy -->
+          <div class="flex items-center gap-4 sm:gap-5 w-full lg:w-auto text-left">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-[#A3FF12] flex-shrink-0 shadow-inner">
+              <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-snug" data-cms="blog.s5.1">
+                Stay in the Loop!
+              </h3>
+              <p class="text-purple-200/90 text-xs sm:text-sm mt-0.5" data-cms="blog.s5.2">
+                Get the latest blogs, product updates and exclusive deals.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Input & Submit Form -->
+          <form id="newsletter-form" class="w-full lg:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <input 
+              type="email" 
+              id="newsletter-email"
+              required 
+              placeholder="Enter your email" 
+              class="px-5 py-3 sm:py-3.5 rounded-full bg-white text-[#0B0D12] text-sm font-medium placeholder-gray-400 outline-none focus:ring-2 focus:ring-[#A3FF12] w-full sm:w-80 transition-all"
+            >
+            <button 
+              type="submit" 
+              class="inline-flex items-center justify-center gap-2 bg-[#A3FF12] text-[#0B0D12] font-black px-7 py-3 sm:py-3.5 rounded-full hover:bg-[#8ee600] active:scale-95 transition-all text-sm whitespace-nowrap shadow-md cursor-pointer"
+            >
+              <span>Subscribe</span>
+              <span class="text-base leading-none">→</span>
+            </button>
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       8. FULL SITE FOOTER (Exact VapeHouse Footer)
+       ========================================================================= -->
+  <footer id="site-footer" class="light-zone relative bg-gradient-to-b from-[#F6F8FC] via-[#FFFFFF] to-[#EFF2F8] text-[#0B0D12] pt-16 sm:pt-20 overflow-hidden border-t border-gray-200/80">
+    
+    <!-- Top-Right Organic Lime Curve Decoration (Matching Reference) -->
+    <div class="absolute -top-16 -right-16 w-80 h-80 rounded-full bg-gradient-to-br from-[#A3FF12]/20 via-[#A3FF12]/10 to-transparent blur-2xl pointer-events-none select-none"></div>
+
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-8 relative z-10">
+      
+      <!-- Upper Footer Grid: Brand Info, Links, and Newsletter -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-6 pb-12">
+        
+        <!-- Column 1: Brand Info & Social Media (4 cols) -->
+        <div class="lg:col-span-4 space-y-4">
+          <!-- Logo: VAPE HOUSE (matches header) -->
+          <a href="/" class="inline-block group" data-cms-href="global.footer.link-vape-house-premium-vape-store.href">
+            <div class="relative inline-block">
+              <div class="font-display font-black italic tracking-tighter text-3xl sm:text-4xl leading-none flex items-center">
+                <span class="text-[#0B0D12] pr-1" data-cms="global.footer.span-vape">VAPE</span>
+                <span class="text-[#65B800]" data-cms="global.footer.span-house">HOUSE</span>
+              </div>
+              <svg class="absolute -bottom-1.5 right-0 w-28 h-2 text-[#A3FF12]" viewBox="0 0 100 8" fill="none">
+                <path d="M0 2C30 6 70 6 100 1C70 4 30 4 0 2Z" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.25em] text-gray-500 mt-3" data-cms="global.footer.div-premium-vape-store">
+              PREMIUM VAPE STORE
+            </div>
+          </a>
+
+          <!-- Description -->
+          <p class="text-xs sm:text-[13px] text-gray-600 max-w-sm leading-relaxed font-medium" data-cms="global.footer.p-your-trusted-destination-for-premi">
+            Your trusted destination for premium vapes, kits, pods and accessories.
+          </p>
+
+          <!-- Social Links Row (Instagram, YouTube, TikTok, X) -->
+          <div class="flex items-center gap-2.5 pt-1">
+            <!-- Instagram -->
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn" title="Instagram" data-cms-href="global.footer.link-link.href">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+              </svg>
+            </a>
+
+            <!-- YouTube -->
+            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn" title="YouTube" data-cms-href="global.footer.link-link-2.href">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+              </svg>
+            </a>
+
+            <!-- TikTok -->
+            <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn" title="TikTok" data-cms-href="global.footer.link-link-3.href">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.97v7.54c0 1.93-.66 3.86-1.91 5.34-1.41 1.67-3.5 2.66-5.69 2.68-2.52.02-4.94-1.16-6.44-3.18-1.58-2.1-1.89-4.97-.81-7.39 1.08-2.43 3.44-4.04 6.1-4.14.36-.02.73 0 1.09.05v4.11c-.34-.1-.7-.15-1.06-.13-1.17.06-2.28.66-2.92 1.63-.64.97-.73 2.22-.24 3.27.49 1.06 1.56 1.76 2.73 1.77 1.25.02 2.45-.69 2.97-1.83.24-.51.35-1.07.35-1.63V.02z"/>
+              </svg>
+            </a>
+
+            <!-- X (Twitter) -->
+            <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn" title="X (Twitter)" data-cms-href="global.footer.link-link-4.href">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Column 2: Shop Links (2 cols) -->
+        <div class="lg:col-span-3 space-y-3">
+          <div class="space-y-1">
+            <h4 class="font-display font-black text-sm sm:text-base text-[#0B0D12]" data-cms="global.footer.h4-shop">Shop</h4>
+            <div class="w-6 h-[2px] bg-[#A3FF12] rounded-full"></div>
+          </div>
+          <ul class="space-y-2.5 pt-1 text-xs sm:text-[13px]">
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/collections?category=disposable" class="footer-link" data-cms="global.footer.a-disposable-vapes" data-cms-href="global.footer.link-disposable-vapes.href">Disposable Vapes</a>
+            </li>
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/collections?category=reusable" class="footer-link" data-cms="global.footer.a-vape-kits" data-cms-href="global.footer.link-vape-kits.href">Vape Kits</a>
+            </li>
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/collections?category=salts" class="footer-link" data-cms="global.footer.a-nicotine-salts" data-cms-href="global.footer.link-nicotine-salts.href">Nicotine Salts</a>
+            </li>
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/collections?category=pods" class="footer-link" data-cms="global.footer.a-replacement-pods" data-cms-href="global.footer.link-replacement-pods.href">Replacement Pods</a>
+            </li>
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/collections?category=accessories" class="footer-link" data-cms="global.footer.a-accessories" data-cms-href="global.footer.link-accessories.href">Accessories</a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Support Links (2 cols) -->
+        <div class="lg:col-span-3 space-y-3">
+          <div class="space-y-1">
+            <h4 class="font-display font-black text-sm sm:text-base text-[#0B0D12]" data-cms="global.footer.h4-support">Support</h4>
+            <div class="w-6 h-[2px] bg-[#A3FF12] rounded-full"></div>
+          </div>
+          <ul class="space-y-2.5 pt-1 text-xs sm:text-[13px]">
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/account" class="footer-link" data-cms="global.footer.a-track-order" data-cms-href="global.footer.link-track-order.href">Track Order</a>
+            </li>
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/contact" class="footer-link" data-cms="global.footer.a-returns-refunds" data-cms-href="global.footer.link-returns-refunds.href">Returns & Refunds</a>
+            </li>
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/contact" class="footer-link" data-cms="global.footer.a-shipping-info" data-cms-href="global.footer.link-shipping-info.href">Shipping Info</a>
+            </li>
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/contact" class="footer-link" data-cms="global.footer.a-faqs" data-cms-href="global.footer.link-faqs.href">FAQs</a>
+            </li>
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/contact" class="footer-link" data-cms="global.footer.a-contact-us" data-cms-href="global.footer.link-contact-us.href">Contact Us</a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Company Links (2 cols) -->
+        <div class="lg:col-span-2 space-y-3">
+          <div class="space-y-1">
+            <h4 class="font-display font-black text-sm sm:text-base text-[#0B0D12]" data-cms="global.footer.h4-company">Company</h4>
+            <div class="w-6 h-[2px] bg-[#A3FF12] rounded-full"></div>
+          </div>
+          <ul class="space-y-2.5 pt-1 text-xs sm:text-[13px]">
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/about" class="footer-link" data-cms-href="global.footer.link-about-us.href" data-cms="global.footer.a-about-us">About Us</a>
+            </li>
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/privacy-policy" class="footer-link" data-cms="global.footer.a-privacy-policy" data-cms-href="global.footer.link-privacy-policy.href">Privacy Policy</a>
+            </li>
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/terms" class="footer-link" data-cms="global.footer.a-terms-conditions" data-cms-href="global.footer.link-terms-conditions.href">Terms & Conditions</a>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Middle Floating Trust Bar (Exact Match to Reference) -->
+      <div class="mb-8 lg:mr-[360px] xl:mr-[440px] 2xl:mr-[480px] bg-white/90 backdrop-blur-xl border border-white/95 rounded-2xl lg:rounded-full px-6 lg:px-8 py-4 shadow-[0_8px_25px_rgba(0,0,0,0.04)] flex flex-wrap lg:flex-nowrap items-center justify-between gap-y-4 gap-x-6 relative z-10">
+        
+        <!-- Trust 1: Fast Delivery -->
+        <div class="flex items-center gap-3 group cursor-pointer">
+          <div class="w-9 h-9 rounded-full bg-[#A3FF12]/20 text-[#15803D] flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0">
+            <svg class="w-5 h-5 icon-truck" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8h4.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a2 2 0 104 0m-4 0a2 2 0 114 0m-10 0a2 2 0 104 0m-4 0a2 2 0 114 0"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-display font-black text-xs sm:text-sm text-[#0B0D12] group-hover:text-[#15803D] transition-colors" data-cms="global.footer.div-fast-delivery">
+              Fast Delivery
+            </div>
+            <div class="text-[11px] text-gray-500 font-medium" data-cms="global.footer.div-25-minutes-in-bangalore">
+              25 Minutes in Bangalore
+            </div>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <span class="hidden lg:block w-[1px] h-6 bg-gray-200"></span>
+
+        <!-- Trust 2: 100% Authentic -->
+        <div class="flex items-center gap-3 group cursor-pointer">
+          <div class="w-9 h-9 rounded-full bg-[#A3FF12]/20 text-[#15803D] flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0">
+            <svg class="w-5 h-5 icon-shield" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-display font-black text-xs sm:text-sm text-[#0B0D12] group-hover:text-[#15803D] transition-colors" data-cms="global.footer.div-100-authentic">
+              100% Authentic
+            </div>
+            <div class="text-[11px] text-gray-500 font-medium" data-cms="global.footer.div-genuine-trusted-products">
+              Genuine & Trusted Products
+            </div>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <span class="hidden lg:block w-[1px] h-6 bg-gray-200"></span>
+
+        <!-- Trust 3: Secure & Discreet -->
+        <div class="flex items-center gap-3 group cursor-pointer">
+          <div class="w-9 h-9 rounded-full bg-[#A3FF12]/20 text-[#15803D] flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0">
+            <svg class="w-5 h-5 icon-lock" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-display font-black text-xs sm:text-sm text-[#0B0D12] group-hover:text-[#15803D] transition-colors" data-cms="global.footer.div-secure-discreet">
+              Secure & Discreet
+            </div>
+            <div class="text-[11px] text-gray-500 font-medium" data-cms="global.footer.div-private-packaging">
+              Private Packaging
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Bottom-Right Seamless Organic Curved Cove with 3D Vapes (Exact Match to Reference) -->
+    <div class="hidden lg:block absolute right-0 bottom-0 w-[380px] xl:w-[460px] 2xl:w-[500px] h-[260px] xl:h-[300px] pointer-events-none select-none z-20 overflow-hidden">
+      <!-- Dark Curved Cove with Neon Lime Contour Stroke -->
+      <svg viewBox="0 0 460 300" fill="none" class="w-full h-full" preserveAspectRatio="none">
+        <path d="M 0 300 C 130 300 160 220 210 140 C 260 60 340 20 460 35 L 460 300 Z" fill="#0B0D12" />
+        <path d="M 0 300 C 130 300 160 220 210 140 C 260 60 340 20 460 35" stroke="#A3FF12" stroke-width="2.5" stroke-linecap="round" style="filter: drop-shadow(0 0 10px rgba(163,255,18,0.9));" />
+      </svg>
+
+      <!-- Ambient Green Glow Blob Inside Cove -->
+      <div class="absolute right-12 bottom-12 w-48 h-48 bg-[#A3FF12]/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <!-- Transparent 3D Vapes Perfectly Nestled Inside the Dark Cove -->
+      <div class="absolute right-4 xl:right-12 bottom-6 z-30">
+        <img src="/uploads/cms/202611-c636ea5baccf981d.png" alt="Premium Vape Devices" class="h-44 xl:h-52 object-contain drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)]" data-cms="global.footer.img-footer-vapes-blended" />
+      </div>
+    </div>
+
+    <!-- Bottom Dark Strip with Copyright, Payments & Secure Badge -->
+    <div class="bg-[#0B0D12] text-white pt-8 pb-8 px-4 sm:px-8 border-t border-white/10 relative z-30">
+
+      <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-y-4 relative z-10">
+        
+        <!-- Left: Copyright -->
+        <div class="text-xs text-gray-400 font-normal" data-cms="global.footer.div-2026-vape-house-all-rights-reser">
+          © 2026 Vape House. All Rights Reserved.
+        </div>
+
+        <!-- Center / Right: Payment Methods & Secure Badge -->
+        <div class="flex flex-wrap items-center gap-4 sm:gap-6 pr-0 xl:pr-64">
+          <!-- Payment Pills -->
+          <div class="flex items-center gap-2">
+            <!-- VISA -->
+            <div class="bg-white text-[#1A1F71] font-black italic px-2.5 py-1 rounded text-xs leading-none shadow-sm flex items-center justify-center" data-cms="global.footer.div-visa">
+              VISA
+            </div>
+            <!-- Mastercard -->
+            <div class="bg-white px-2 py-1 rounded shadow-sm flex items-center justify-center">
+              <div class="flex items-center -space-x-1.5">
+                <span class="w-3.5 h-3.5 rounded-full bg-[#EB001B] inline-block"></span>
+                <span class="w-3.5 h-3.5 rounded-full bg-[#F79E1B]/90 inline-block"></span>
+              </div>
+            </div>
+            <!-- UPI -->
+            <div class="bg-white text-[#0B0D12] font-black px-2 py-1 rounded text-xs leading-none shadow-sm flex items-center justify-center" data-cms="global.footer.div-upi">
+              UPI
+            </div>
+          </div>
+
+          <!-- Secure Payments -->
+          <div class="flex items-center gap-2 text-xs text-gray-300 font-semibold group cursor-pointer">
+            <svg class="w-4 h-4 text-[#A3FF12] group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/>
+            </svg>
+            <span class="group-hover:text-white transition-colors" data-cms="global.footer.span-secure-payments">Secure Payments</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </footer>
+
+  <!-- =========================================================================
+       10. CLIENT-SIDE SCRIPT: FILTERING & INTERACTIVITY
+       ========================================================================= -->
+  <script src="/js/blog-data.js"></script>
+  <script>
+    // Mobile navigation toggle
+    const mobileBtn = document.getElementById('mobile-menu-toggle');
+    const mobileDrawer = document.getElementById('mobile-nav-drawer');
+    if (mobileBtn && mobileDrawer) {
+      mobileBtn.addEventListener('click', () => {
+        mobileDrawer.classList.toggle('hidden');
+      });
+    }
+
+    // Category Filtering
+    function filterBlogCategory(category) {
+      // Update buttons
+      const buttons = document.querySelectorAll('.blog-filter-btn');
+      buttons.forEach(btn => {
+        if (btn.getAttribute('data-cat') === category) {
+          btn.classList.add('active');
+          btn.classList.remove('bg-white', 'text-gray-700', 'border-gray-200');
+        } else {
+          btn.classList.remove('active');
+          btn.classList.add('bg-white', 'text-gray-700', 'border-gray-200');
+        }
+      });
+
+      // Filter articles
+      const articles = document.querySelectorAll('.blog-article-card');
+      articles.forEach(card => {
+        const cardCat = card.getAttribute('data-category');
+        if (category === 'all' || cardCat === category) {
+          card.style.display = 'flex';
+          card.style.opacity = '0';
+          setTimeout(() => { card.style.opacity = '1'; }, 50);
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      // Smooth scroll to filter bar on mobile
+      if (window.innerWidth < 768) {
+        document.getElementById('category-filter-bar')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    // Articles open on their own page: /blog/<slug>  (data in /js/blog-data.js)
+    function openArticleModal(id) {
+      const a = (window.VH_ARTICLES || []).find((x) => x.legacyId === id || x.slug === id);
+      window.location.href = a ? '/blog/' + a.slug : '/blog';
+    }
+
+    // Newsletter Form Handler
+    function handleNewsletterSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('newsletter-email').value;
+      if (!email) return;
+      alert('Thank you for subscribing to VapeHouse Insights! Check your inbox soon for the latest guides and exclusive deals.');
+      document.getElementById('newsletter-email').value = '';
+    }
+  </script>
+  <script src="/js/site-config.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/forms.js"></script>
+  <script src="/js/layout.js"></script>
+</body>
+</html>

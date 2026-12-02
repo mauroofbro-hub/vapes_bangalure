@@ -1,0 +1,64 @@
+# =========================================================================
+# VAPE HOUSE — website rules for Apache / LiteSpeed (MilesWeb cPanel)
+# =========================================================================
+Options -Indexes -MultiViews
+DirectoryIndex index.html index.php
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Force HTTPS (keeps logins and orders encrypted). Remove these 2 lines if SSL isn't set up yet.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Blog articles:  /blog/<article>  →  blog-post.html
+  RewriteRule ^blogs?/[^/.]+/?$ blog-post.html [L]
+
+  # Product pages:  /products/<product>  or  /product/<product>  →  product.html
+  RewriteRule ^products?(/.*)?$ product.html [L]
+
+  # Friendly aliases
+  RewriteRule ^offers/?$ deals.html [L]
+  RewriteRule ^about-us/?$ about.html [L]
+  RewriteRule ^contact-us/?$ contact.html [L]
+  RewriteRule ^blogs/?$ blog.html [L]
+
+  # Clean addresses:  /collections  →  collections.html  (any page)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+  RewriteRule ^([A-Za-z0-9_-]+)/?$ $1.html [L]
+</IfModule>
+
+# Never serve private or development files
+<FilesMatch "\.(md|sql|log|bak|cs|exe|lock|env|ini|sh)$|^(package(-lock)?\.json|server\.js|composer\.(json|lock))$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# Data files change on every Publish — make browsers re-check them
+<IfModule mod_headers.c>
+  <FilesMatch "(products-data|blog-data|site-config)\.js$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Correct type for modern images
+<IfModule mod_mime.c>
+  AddType image/avif .avif
+  AddType image/webp .webp
+</IfModule>
+
+# BEGIN MilesWeb-ErrorPages
+ErrorDocument 503 /error_pages/503.html
+# END MilesWeb-ErrorPages

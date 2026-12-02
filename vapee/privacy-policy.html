@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <base href="/">
+  <title>Privacy Policy | VAPE HOUSE Bangalore</title>
+  <meta name="description" content="How Vape House collects, uses and protects your personal information.">
+  
+  
+  <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Precompiled Production Tailwind CSS -->
+  <link rel="stylesheet" href="/css/tailwind.min.css">
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="/css/styles.css">
+  
+  <style>
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.5; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.04); }
+    }
+    .ambient-pulse {
+      animation: pulseGlow 4s infinite ease-in-out;
+    }
+    .hero-glow-radial {
+      background: radial-gradient(circle at 70% 50%, #260a3d 0%, #150624 45%, #0b0213 100%);
+    }
+    .banner-contact-radial {
+      background: radial-gradient(circle at 25% 50%, #2b0b42 0%, #19052c 45%, #0e021a 100%);
+    }
+  </style>
+</head>
+<body class="bg-[#FAF9F6] text-[#0B0D12] selection:bg-[#A3FF12] selection:text-[#0B0D12] min-h-screen flex flex-col justify-between font-sans">
+
+  <!-- =========================================================================
+       1. TOP ANNOUNCEMENT BAR (Exact match to reference)
+       ========================================================================= -->
+  <div class="bg-[#0B0D12] border-b border-white/[0.08] text-xs text-white/90 py-2.5 px-4 sm:px-8 relative z-50">
+    <div class="vh-topbar max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-y-2">
+      
+      <!-- Left trust badges -->
+      <div class="vh-topbar-badges flex flex-wrap items-center gap-4 sm:gap-6 text-[12px] font-medium tracking-wide">
+        
+        <!-- Badge 1: 25 Minutes Delivery -->
+        <div class="flex items-center gap-2 group cursor-pointer">
+          <svg class="w-4 h-4 text-[#A3FF12] icon-hover-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span class="group-hover:text-[#A3FF12] transition-colors" data-cms="global.topbar.span-25-minutes-delivery-in-bangalor">25 Minutes Delivery in Bangalore</span>
+        </div>
+
+        <span class="text-white/20 select-none hidden sm:inline">|</span>
+
+        <!-- Badge 2: 100% Authentic -->
+        <div class="flex items-center gap-2 group cursor-pointer">
+          <svg class="w-4 h-4 text-[#A3FF12] icon-hover-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <span class="group-hover:text-[#A3FF12] transition-colors" data-cms="global.topbar.span-100-authentic-products">100% Authentic Products</span>
+        </div>
+
+        <span class="text-white/20 select-none hidden md:inline">|</span>
+
+        <!-- Badge 3: Discreet Packaging -->
+        <div class="flex items-center gap-2 group cursor-pointer hidden md:flex">
+          <svg class="w-4 h-4 text-[#A3FF12] icon-hover-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+          <span class="group-hover:text-[#A3FF12] transition-colors" data-cms="global.topbar.span-discreet-secure-packaging">Discreet & Secure Packaging</span>
+        </div>
+      </div>
+
+      <!-- Right location selector -->
+      <div class="relative">
+        <button id="city-selector-trigger" class="flex items-center gap-1.5 text-xs font-semibold hover:text-[#A3FF12] transition-colors">
+          <svg class="w-3.5 h-3.5 text-white/70" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span id="city-current-name">Bangalore</span>
+          <svg class="w-3.5 h-3.5 text-white/60 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <!-- City Dropdown Menu -->
+        <div id="city-selector-menu" class="hidden absolute right-0 mt-2 w-40 bg-[#121620] border border-white/10 rounded-lg shadow-2xl py-1 text-xs z-50">
+          <button data-city="Bangalore" class="w-full text-left px-3 py-1.5 hover:bg-[#A3FF12]/10 hover:text-[#A3FF12] transition-colors flex items-center justify-between">
+            <span data-cms="global.topbar.span-bangalore">Bangalore</span>
+            <span class="text-[10px] text-[#A3FF12] font-bold" data-cms="global.topbar.span-25m-fast">25m Fast</span>
+          </button>
+          <button data-city="Mumbai" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-mumbai">Mumbai</button>
+          <button data-city="Delhi NCR" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-delhi-ncr">Delhi NCR</button>
+          <button data-city="Hyderabad" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-hyderabad">Hyderabad</button>
+          <button data-city="Chennai" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-chennai">Chennai</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       2. MAIN NAVIGATION HEADER (Exact match to reference)
+       ========================================================================= -->
+  <header class="bg-[#0B0D12] text-white sticky top-0 z-40 shadow-xl border-b border-white/[0.08]">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-8 h-18 sm:h-20 flex items-center justify-between">
+      
+      <!-- Brand Logo: VAPE HOUSE -->
+      <a href="/" class="flex items-center gap-1 group py-2" data-cms-href="global.header.link-vape-house.href">
+        <div class="relative">
+          <div class="font-display font-black italic tracking-tighter text-2xl sm:text-3xl leading-none flex items-center">
+            <span class="text-white pr-1" data-cms="global.header.span-vape">VAPE</span>
+            <span class="text-[#A3FF12] drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] filter brightness-100" data-cms="global.header.span-house">HOUSE</span>
+          </div>
+          <!-- Exact lime swoosh under HOUSE -->
+          <svg class="absolute -bottom-1 right-0 w-24 h-2 text-[#A3FF12] group-hover:scale-x-105 transition-transform" viewBox="0 0 100 8" fill="none">
+            <path d="M0 2C30 6 70 6 100 1C70 4 30 4 0 2Z" fill="currentColor"/>
+          </svg>
+        </div>
+      </a>
+
+      <!-- Center Navigation Links -->
+      <nav class="hidden md:flex items-center gap-1 lg:gap-2 font-medium text-[15px]">
+        <a href="/" class="px-4 py-2 text-white/80 hover:text-white font-medium transition-colors whitespace-nowrap" data-cms-href="global.header.link-home.href" data-cms="global.header.a-home">Home</a>
+        <div class="relative group">
+          <a href="/collections" class="flex items-center gap-1.5 px-4 py-2 text-white/80 hover:text-white font-medium transition-colors whitespace-nowrap" data-cms-href="global.header.link-collections.href">
+            <span data-cms="global.header.span-collections">Collections</span>
+            <svg class="w-4 h-4 opacity-60 group-hover:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </a>
+          <div class="header-dropdown p-2 bg-[#121620] border border-white/10 rounded-xl shadow-2xl">
+            <a href="/collections?category=disposable" class="block px-3 py-2 text-sm text-white/80 hover:bg-white/5 hover:text-[#A3FF12] rounded-lg" data-cms-href="global.header.link-disposable-vapes.href" data-cms="global.header.a-disposable-vapes">Disposable Vapes</a>
+            <a href="/collections?category=reusable" class="block px-3 py-2 text-sm text-white/80 hover:bg-white/5 hover:text-[#A3FF12] rounded-lg" data-cms-href="global.header.link-reusable-vape-kits.href" data-cms="global.header.a-reusable-vape-kits">Reusable Vape Kits</a>
+            <a href="/collections?category=salts" class="block px-3 py-2 text-sm text-white/80 hover:bg-white/5 hover:text-[#A3FF12] rounded-lg" data-cms-href="global.header.link-nicotine-salts.href" data-cms="global.header.a-nicotine-salts">Nicotine Salts</a>
+            <a href="/collections?category=pods" class="block px-3 py-2 text-sm text-white/80 hover:bg-white/5 hover:text-[#A3FF12] rounded-lg" data-cms-href="global.header.link-replacement-pods.href" data-cms="global.header.a-replacement-pods">Replacement Pods</a>
+          </div>
+        </div>
+        <a href="/deals" class="px-4 py-2 text-white/80 hover:text-white font-medium transition-colors whitespace-nowrap" data-cms-href="global.header.link-offers-deals.href" data-cms="global.header.a-offers-deals">Offers &amp; Deals</a>
+        <a href="/blog" class="px-4 py-2 text-white/80 hover:text-white font-medium transition-colors whitespace-nowrap" data-cms-href="global.header.link-blog.href" data-cms="global.header.a-blog">Blog</a>
+        <a href="/about" class="px-4 py-2 text-white/80 hover:text-white font-medium transition-colors whitespace-nowrap" data-cms-href="global.header.link-about.href" data-cms="global.header.a-about">About</a>
+        <a href="/contact" class="px-4 py-2 text-white/80 hover:text-white font-medium transition-colors whitespace-nowrap" data-cms-href="global.header.link-contact.href" data-cms="global.header.a-contact">Contact</a>
+      </nav>
+
+      <!-- Right Utility Actions -->
+      <div class="flex items-center gap-3 sm:gap-5">
+        <!-- Divider -->
+        <span class="w-[1px] h-6 bg-white/10 hidden sm:block"></span>
+
+        <!-- Search Icon -->
+        <button id="btn-search-trigger" class="p-2 text-white/80 hover:text-[#A3FF12] hover:scale-110 transition-all" title="Search">
+          <svg class="w-5 h-5 icon-hover-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </button>
+
+        <!-- User Profile Icon -->
+        <button class="p-2 text-white/80 hover:text-[#A3FF12] hover:scale-110 transition-all" title="My Account">
+          <svg class="w-5 h-5 icon-hover-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+        </button>
+
+        <!-- Shopping Cart Icon with Lime Badge -->
+        <a href="/collections" id="btn-cart-nav" class="relative p-2 text-white/80 hover:text-[#A3FF12] hover:scale-110 transition-all" title="Shopping Cart" data-cms-href="global.header.link-link.href">
+          <svg class="w-5 h-5 icon-hover-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span id="cart-badge-count" class="absolute -top-1 -right-1 bg-[#A3FF12] text-[#0B0D12] text-[11px] font-black w-4.5 h-4.5 rounded-full flex items-center justify-center shadow-sm">0</span>
+        </a>
+        <!-- Mobile Menu Toggle -->
+        <button id="vh-menu-toggle" class="md:hidden p-2 text-white/80 hover:text-white" aria-label="Open menu" aria-expanded="false">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+
+    </div>
+    <!-- Mobile Navigation Drawer -->
+    <div id="vh-mobile-nav" class="hidden md:hidden bg-[#0B0D12] border-t border-white/10 px-6 py-4 space-y-1">
+      <a href="/" class="block py-2 text-white/80 hover:text-[#A3FF12]" data-cms-href="global.header.link-home-2.href" data-cms="global.header.a-home-2">Home</a>
+      <a href="/collections" class="block py-2 text-white/80 hover:text-[#A3FF12]" data-cms-href="global.header.link-collections-2.href" data-cms="global.header.a-collections">Collections</a>
+      <a href="/deals" class="block py-2 text-white/80 hover:text-[#A3FF12]" data-cms-href="global.header.link-offers-deals-2.href" data-cms="global.header.a-offers-deals-2">Offers &amp; Deals</a>
+      <a href="/blog" class="block py-2 text-white/80 hover:text-[#A3FF12]" data-cms-href="global.header.link-blog-2.href" data-cms="global.header.a-blog-2">Blog</a>
+      <a href="/about" class="block py-2 text-white/80 hover:text-[#A3FF12]" data-cms-href="global.header.link-about-2.href" data-cms="global.header.a-about-2">About</a>
+      <a href="/contact" class="block py-2 text-[#A3FF12] font-bold" data-cms-href="global.header.link-contact-2.href" data-cms="global.header.a-contact-2">Contact</a>
+    </div>
+  </header>
+
+  <main class="flex-grow">
+
+    <!-- =========================================================================
+         1. PRIVACY POLICY HERO
+         ========================================================================= -->
+    <section class="co-hero">
+      <div class="max-w-[1240px] mx-auto px-4 sm:px-8 relative z-10 py-10 sm:py-14">
+        <nav class="post-crumbs" aria-label="Breadcrumb"><a href="/" data-cms-href="privacy-policy.s1.1.href" data-cms="privacy-policy.s1.2">Home</a><span>/</span><span class="text-white/80" data-cms="privacy-policy.s1.3">Privacy Policy</span></nav>
+        <h1 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight"><span data-cms="privacy-policy.s1.4">Privacy</span> <span class="text-[#A3FF12]" data-cms="privacy-policy.s1.5">Policy</span></h1>
+        <p class="text-[#B8C0CF] mt-4 max-w-2xl" data-cms="privacy-policy.s1.6">How Vape House collects, uses and protects your personal information when you use our website, create an account or place an order.</p>
+        <p class="legal-updated" data-cms="privacy-policy.s1.7">Last updated: 23 November 2026</p>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         2. PRIVACY POLICY CONTENT
+         ========================================================================= -->
+    <section class="legal-body">
+      <div class="max-w-[1240px] mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 py-12 lg:py-16">
+        <aside class="lg:col-span-3 hidden lg:block">
+          <div class="post-sticky post-panel">
+            <div class="post-panel-title" data-cms="privacy-policy.s2.1">On this page</div>
+            <ol class="post-toc legal-toc"></ol>
+          </div>
+        </aside>
+
+        <article class="lg:col-span-9 post-article legal-article">
+          <p class="post-lead legal-lead" data-cms="privacy-policy.s2.2">Your privacy matters to us. This policy explains what information we collect, why we collect it, who we share it with and the choices you have. By using our website you agree to the practices described here.</p>
+
+          <h2 class="post-h2" data-cms="privacy-policy.s2.3">Who we are</h2>
+          <p data-cms="privacy-policy.s2.4">This website is operated by Vape House, Bangalore, Karnataka, India (“Vape House”, “we”, “us”). For any privacy question you can reach us through our Contact page or on WhatsApp.</p>
+
+          <h2 class="post-h2" data-cms="privacy-policy.s2.5">Information we collect</h2>
+          <p><strong data-cms="privacy-policy.s2.6">Information you give us:</strong></p>
+          <ul>
+            <li data-cms="privacy-policy.s2.7">Account details — your name, email address, mobile number and password (stored only in encrypted, hashed form).</li>
+            <li data-cms="privacy-policy.s2.8">Order details — delivery address, area, delivery notes, the products you order and your chosen payment method.</li>
+            <li data-cms="privacy-policy.s2.9">Messages you send through our Contact form and your email address if you subscribe to our newsletter.</li>
+            <li data-cms="privacy-policy.s2.10">Your confirmation that you are 18 years of age or older.</li>
+          </ul>
+          <p><strong data-cms="privacy-policy.s2.11">Information collected automatically:</strong></p>
+          <ul>
+            <li data-cms="privacy-policy.s2.12">A one-way, anonymised code made from your IP address, used only to prevent spam and abuse. We do not store your IP address itself.</li>
+            <li data-cms="privacy-policy.s2.13">Basic technical data your browser sends, such as browser type, used to keep the website secure and working.</li>
+          </ul>
+          <p data-cms="privacy-policy.s2.14">We do not collect or store card or bank details. Payments are made in cash or by UPI at the time of delivery.</p>
+
+          <h2 class="post-h2" data-cms="privacy-policy.s2.15">How we use your information</h2>
+          <ul>
+            <li data-cms="privacy-policy.s2.16">To process, confirm, deliver and support your orders, including calling or messaging you about them.</li>
+            <li data-cms="privacy-policy.s2.17">To create and manage your account, show your order history and apply your coupons.</li>
+            <li data-cms="privacy-policy.s2.18">To reply to your messages and support requests.</li>
+            <li data-cms="privacy-policy.s2.19">To send our newsletter, only if you subscribed — you can stop it at any time.</li>
+            <li data-cms="privacy-policy.s2.20">To verify that our customers are adults and to prevent fraud, spam and misuse of the website.</li>
+            <li data-cms="privacy-policy.s2.21">To meet our legal and tax obligations.</li>
+          </ul>
+          <p data-cms="privacy-policy.s2.22">We use your information only for these purposes, with your consent or where it is necessary to provide the service you asked for.</p>
+
+          <h2 class="post-h2" data-cms="privacy-policy.s2.23">Sharing your information</h2>
+          <p><span data-cms="privacy-policy.s2.24">We do</span> <strong data-cms="privacy-policy.s2.26">not</strong> <span data-cms="privacy-policy.s2.25">sell or rent your personal information. We share it only when needed:</span></p>
+          <ul>
+            <li data-cms="privacy-policy.s2.27">With our delivery staff or partners, who receive your name, phone number and address to deliver your order.</li>
+            <li data-cms="privacy-policy.s2.28">With our website hosting provider, who stores our data securely on our behalf.</li>
+            <li data-cms="privacy-policy.s2.29">With authorities when required by law, or to protect our rights, customers or the public.</li>
+          </ul>
+
+          <h2 class="post-h2" data-cms="privacy-policy.s2.30">Cookies and browser storage</h2>
+          <p data-cms="privacy-policy.s2.31">We use only what the website needs to work:</p>
+          <ul>
+            <li data-cms="privacy-policy.s2.32">A login cookie that keeps you signed in to your account. It is removed when you log out.</li>
+            <li data-cms="privacy-policy.s2.33">Your browser’s local storage to remember your cart, wishlist and recently viewed products on your device.</li>
+          </ul>
+          <p data-cms="privacy-policy.s2.34">We do not use advertising cookies. You can clear cookies and site data in your browser settings at any time, which will also empty your cart.</p>
+
+          <h2 class="post-h2" data-cms="privacy-policy.s2.35">How we protect and keep your data</h2>
+          <p data-cms="privacy-policy.s2.36">Passwords are stored using strong one-way hashing, so nobody — including us — can read them. Access to customer and order information is restricted to authorised staff, and our admin area is protected by login security.</p>
+          <p data-cms="privacy-policy.s2.37">We keep order records for as long as needed for delivery, support and our legal and tax obligations. Account information is kept while your account is active. Contact messages and newsletter subscriptions are kept until they are no longer needed or you ask us to delete them.</p>
+
+          <h2 class="post-h2" data-cms="privacy-policy.s2.38">Your rights</h2>
+          <p data-cms="privacy-policy.s2.39">Subject to applicable law, including India’s Digital Personal Data Protection Act, 2023, you can:</p>
+          <ul>
+            <li data-cms="privacy-policy.s2.40">Ask for a summary of the personal information we hold about you.</li>
+            <li data-cms="privacy-policy.s2.41">Ask us to correct or update inaccurate information — you can also edit your details yourself in My account.</li>
+            <li data-cms="privacy-policy.s2.42">Ask us to delete your account and personal information, unless we must keep it for legal reasons.</li>
+            <li data-cms="privacy-policy.s2.43">Withdraw your consent, for example by unsubscribing from the newsletter.</li>
+            <li data-cms="privacy-policy.s2.44">Raise a complaint with us, and if unresolved, with the relevant authority.</li>
+          </ul>
+          <p data-cms="privacy-policy.s2.45">To make a request, contact us through the Contact page or WhatsApp. We may ask you to confirm your identity first.</p>
+
+          <h2 class="post-h2" data-cms="privacy-policy.s2.46">Adults only</h2>
+          <p data-cms="privacy-policy.s2.47">Our website and products are intended only for adults aged 18 and over. We do not knowingly collect information from anyone under 18. If you believe a minor has provided us with information, please contact us and we will delete it.</p>
+
+          <h2 class="post-h2" data-cms="privacy-policy.s2.48">Changes to this policy</h2>
+          <p data-cms="privacy-policy.s2.49">We may update this policy from time to time. The latest version will always be on this page with the date it was last updated. Significant changes will be highlighted on the website.</p>
+
+          <h2 class="post-h2" data-cms="privacy-policy.s2.50">Contact &amp; grievances</h2>
+          <p data-cms="privacy-policy.s2.51">For any question, request or complaint about your personal information, contact Vape House through our Contact page or WhatsApp. We aim to respond within 7 working days.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer" class="light-zone relative bg-gradient-to-b from-[#F6F8FC] via-[#FFFFFF] to-[#EFF2F8] text-[#0B0D12] pt-16 sm:pt-20 overflow-hidden border-t border-gray-200/80">
+    
+    <!-- Top-Right Organic Lime Curve Decoration (Matching Reference) -->
+    <div class="absolute -top-16 -right-16 w-80 h-80 rounded-full bg-gradient-to-br from-[#A3FF12]/20 via-[#A3FF12]/10 to-transparent blur-2xl pointer-events-none select-none"></div>
+
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-8 relative z-10">
+      
+      <!-- Upper Footer Grid: Brand Info, Links, and Newsletter -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-6 pb-12">
+        
+        <!-- Column 1: Brand Info & Social Media (4 cols) -->
+        <div class="lg:col-span-4 space-y-4">
+          <!-- Logo: VAPE HOUSE (matches header) -->
+          <a href="/" class="inline-block group" data-cms-href="global.footer.link-vape-house-premium-vape-store.href">
+            <div class="relative inline-block">
+              <div class="font-display font-black italic tracking-tighter text-3xl sm:text-4xl leading-none flex items-center">
+                <span class="text-[#0B0D12] pr-1" data-cms="global.footer.span-vape">VAPE</span>
+                <span class="text-[#65B800]" data-cms="global.footer.span-house">HOUSE</span>
+              </div>
+              <svg class="absolute -bottom-1.5 right-0 w-28 h-2 text-[#A3FF12]" viewBox="0 0 100 8" fill="none">
+                <path d="M0 2C30 6 70 6 100 1C70 4 30 4 0 2Z" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.25em] text-gray-500 mt-3" data-cms="global.footer.div-premium-vape-store">
+              PREMIUM VAPE STORE
+            </div>
+          </a>
+
+          <!-- Description -->
+          <p class="text-xs sm:text-[13px] text-gray-600 max-w-sm leading-relaxed font-medium" data-cms="global.footer.p-your-trusted-destination-for-premi">
+            Your trusted destination for premium vapes, kits, pods and accessories.
+          </p>
+
+          <!-- Social Links Row (Instagram, YouTube, TikTok, X) -->
+          <div class="flex items-center gap-2.5 pt-1">
+            <!-- Instagram -->
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn" title="Instagram" data-cms-href="global.footer.link-link.href">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+              </svg>
+            </a>
+
+            <!-- YouTube -->
+            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn" title="YouTube" data-cms-href="global.footer.link-link-2.href">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+              </svg>
+            </a>
+
+            <!-- TikTok -->
+            <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn" title="TikTok" data-cms-href="global.footer.link-link-3.href">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.97v7.54c0 1.93-.66 3.86-1.91 5.34-1.41 1.67-3.5 2.66-5.69 2.68-2.52.02-4.94-1.16-6.44-3.18-1.58-2.1-1.89-4.97-.81-7.39 1.08-2.43 3.44-4.04 6.1-4.14.36-.02.73 0 1.09.05v4.11c-.34-.1-.7-.15-1.06-.13-1.17.06-2.28.66-2.92 1.63-.64.97-.73 2.22-.24 3.27.49 1.06 1.56 1.76 2.73 1.77 1.25.02 2.45-.69 2.97-1.83.24-.51.35-1.07.35-1.63V.02z"/>
+              </svg>
+            </a>
+
+            <!-- X (Twitter) -->
+            <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn" title="X (Twitter)" data-cms-href="global.footer.link-link-4.href">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Column 2: Shop Links (2 cols) -->
+        <div class="lg:col-span-3 space-y-3">
+          <div class="space-y-1">
+            <h4 class="font-display font-black text-sm sm:text-base text-[#0B0D12]" data-cms="global.footer.h4-shop">Shop</h4>
+            <div class="w-6 h-[2px] bg-[#A3FF12] rounded-full"></div>
+          </div>
+          <ul class="space-y-2.5 pt-1 text-xs sm:text-[13px]">
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/collections?category=disposable" class="footer-link" data-cms="global.footer.a-disposable-vapes" data-cms-href="global.footer.link-disposable-vapes.href">Disposable Vapes</a>
+            </li>
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/collections?category=reusable" class="footer-link" data-cms="global.footer.a-vape-kits" data-cms-href="global.footer.link-vape-kits.href">Vape Kits</a>
+            </li>
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/collections?category=salts" class="footer-link" data-cms="global.footer.a-nicotine-salts" data-cms-href="global.footer.link-nicotine-salts.href">Nicotine Salts</a>
+            </li>
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/collections?category=pods" class="footer-link" data-cms="global.footer.a-replacement-pods" data-cms-href="global.footer.link-replacement-pods.href">Replacement Pods</a>
+            </li>
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/collections?category=accessories" class="footer-link" data-cms="global.footer.a-accessories" data-cms-href="global.footer.link-accessories.href">Accessories</a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Support Links (2 cols) -->
+        <div class="lg:col-span-3 space-y-3">
+          <div class="space-y-1">
+            <h4 class="font-display font-black text-sm sm:text-base text-[#0B0D12]" data-cms="global.footer.h4-support">Support</h4>
+            <div class="w-6 h-[2px] bg-[#A3FF12] rounded-full"></div>
+          </div>
+          <ul class="space-y-2.5 pt-1 text-xs sm:text-[13px]">
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/account" class="footer-link" data-cms="global.footer.a-track-order" data-cms-href="global.footer.link-track-order.href">Track Order</a>
+            </li>
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/contact" class="footer-link" data-cms="global.footer.a-returns-refunds" data-cms-href="global.footer.link-returns-refunds.href">Returns & Refunds</a>
+            </li>
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/contact" class="footer-link" data-cms="global.footer.a-shipping-info" data-cms-href="global.footer.link-shipping-info.href">Shipping Info</a>
+            </li>
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/contact" class="footer-link" data-cms="global.footer.a-faqs" data-cms-href="global.footer.link-faqs.href">FAQs</a>
+            </li>
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/contact" class="footer-link" data-cms="global.footer.a-contact-us" data-cms-href="global.footer.link-contact-us.href">Contact Us</a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Company Links (2 cols) -->
+        <div class="lg:col-span-2 space-y-3">
+          <div class="space-y-1">
+            <h4 class="font-display font-black text-sm sm:text-base text-[#0B0D12]" data-cms="global.footer.h4-company">Company</h4>
+            <div class="w-6 h-[2px] bg-[#A3FF12] rounded-full"></div>
+          </div>
+          <ul class="space-y-2.5 pt-1 text-xs sm:text-[13px]">
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/about" class="footer-link" data-cms-href="global.footer.link-about-us.href" data-cms="global.footer.a-about-us">About Us</a>
+            </li>
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/privacy-policy" class="footer-link" data-cms="global.footer.a-privacy-policy" data-cms-href="global.footer.link-privacy-policy.href">Privacy Policy</a>
+            </li>
+            <li class="flex items-center gap-2.5 group/link">
+              <span class="menu-bullet-dot"></span>
+              <a href="/terms" class="footer-link" data-cms="global.footer.a-terms-conditions" data-cms-href="global.footer.link-terms-conditions.href">Terms & Conditions</a>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Middle Floating Trust Bar (Exact Match to Reference) -->
+      <div class="mb-8 lg:mr-[360px] xl:mr-[440px] 2xl:mr-[480px] bg-white/90 backdrop-blur-xl border border-white/95 rounded-2xl lg:rounded-full px-6 lg:px-8 py-4 shadow-[0_8px_25px_rgba(0,0,0,0.04)] flex flex-wrap lg:flex-nowrap items-center justify-between gap-y-4 gap-x-6 relative z-10">
+        
+        <!-- Trust 1: Fast Delivery -->
+        <div class="flex items-center gap-3 group cursor-pointer">
+          <div class="w-9 h-9 rounded-full bg-[#A3FF12]/20 text-[#15803D] flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0">
+            <svg class="w-5 h-5 icon-truck" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8h4.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a2 2 0 104 0m-4 0a2 2 0 114 0m-10 0a2 2 0 104 0m-4 0a2 2 0 114 0"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-display font-black text-xs sm:text-sm text-[#0B0D12] group-hover:text-[#15803D] transition-colors" data-cms="global.footer.div-fast-delivery">
+              Fast Delivery
+            </div>
+            <div class="text-[11px] text-gray-500 font-medium" data-cms="global.footer.div-25-minutes-in-bangalore">
+              25 Minutes in Bangalore
+            </div>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <span class="hidden lg:block w-[1px] h-6 bg-gray-200"></span>
+
+        <!-- Trust 2: 100% Authentic -->
+        <div class="flex items-center gap-3 group cursor-pointer">
+          <div class="w-9 h-9 rounded-full bg-[#A3FF12]/20 text-[#15803D] flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0">
+            <svg class="w-5 h-5 icon-shield" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-display font-black text-xs sm:text-sm text-[#0B0D12] group-hover:text-[#15803D] transition-colors" data-cms="global.footer.div-100-authentic">
+              100% Authentic
+            </div>
+            <div class="text-[11px] text-gray-500 font-medium" data-cms="global.footer.div-genuine-trusted-products">
+              Genuine & Trusted Products
+            </div>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <span class="hidden lg:block w-[1px] h-6 bg-gray-200"></span>
+
+        <!-- Trust 3: Secure & Discreet -->
+        <div class="flex items-center gap-3 group cursor-pointer">
+          <div class="w-9 h-9 rounded-full bg-[#A3FF12]/20 text-[#15803D] flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0">
+            <svg class="w-5 h-5 icon-lock" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-display font-black text-xs sm:text-sm text-[#0B0D12] group-hover:text-[#15803D] transition-colors" data-cms="global.footer.div-secure-discreet">
+              Secure & Discreet
+            </div>
+            <div class="text-[11px] text-gray-500 font-medium" data-cms="global.footer.div-private-packaging">
+              Private Packaging
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Bottom-Right Seamless Organic Curved Cove with 3D Vapes (Exact Match to Reference) -->
+    <div class="hidden lg:block absolute right-0 bottom-0 w-[380px] xl:w-[460px] 2xl:w-[500px] h-[260px] xl:h-[300px] pointer-events-none select-none z-20 overflow-hidden">
+      <!-- Dark Curved Cove with Neon Lime Contour Stroke -->
+      <svg viewBox="0 0 460 300" fill="none" class="w-full h-full" preserveAspectRatio="none">
+        <path d="M 0 300 C 130 300 160 220 210 140 C 260 60 340 20 460 35 L 460 300 Z" fill="#0B0D12" />
+        <path d="M 0 300 C 130 300 160 220 210 140 C 260 60 340 20 460 35" stroke="#A3FF12" stroke-width="2.5" stroke-linecap="round" style="filter: drop-shadow(0 0 10px rgba(163,255,18,0.9));" />
+      </svg>
+
+      <!-- Ambient Green Glow Blob Inside Cove -->
+      <div class="absolute right-12 bottom-12 w-48 h-48 bg-[#A3FF12]/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <!-- Transparent 3D Vapes Perfectly Nestled Inside the Dark Cove -->
+      <div class="absolute right-4 xl:right-12 bottom-6 z-30">
+        <img src="/uploads/cms/202611-c636ea5baccf981d.png" alt="Premium Vape Devices" class="h-44 xl:h-52 object-contain drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)]" data-cms="global.footer.img-footer-vapes-blended" />
+      </div>
+    </div>
+
+    <!-- Bottom Dark Strip with Copyright, Payments & Secure Badge -->
+    <div class="bg-[#0B0D12] text-white pt-8 pb-8 px-4 sm:px-8 border-t border-white/10 relative z-30">
+
+      <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-y-4 relative z-10">
+        
+        <!-- Left: Copyright -->
+        <div class="text-xs text-gray-400 font-normal" data-cms="global.footer.div-2026-vape-house-all-rights-reser">
+          © 2026 Vape House. All Rights Reserved.
+        </div>
+
+        <!-- Center / Right: Payment Methods & Secure Badge -->
+        <div class="flex flex-wrap items-center gap-4 sm:gap-6 pr-0 xl:pr-64">
+          <!-- Payment Pills -->
+          <div class="flex items-center gap-2">
+            <!-- VISA -->
+            <div class="bg-white text-[#1A1F71] font-black italic px-2.5 py-1 rounded text-xs leading-none shadow-sm flex items-center justify-center" data-cms="global.footer.div-visa">
+              VISA
+            </div>
+            <!-- Mastercard -->
+            <div class="bg-white px-2 py-1 rounded shadow-sm flex items-center justify-center">
+              <div class="flex items-center -space-x-1.5">
+                <span class="w-3.5 h-3.5 rounded-full bg-[#EB001B] inline-block"></span>
+                <span class="w-3.5 h-3.5 rounded-full bg-[#F79E1B]/90 inline-block"></span>
+              </div>
+            </div>
+            <!-- UPI -->
+            <div class="bg-white text-[#0B0D12] font-black px-2 py-1 rounded text-xs leading-none shadow-sm flex items-center justify-center" data-cms="global.footer.div-upi">
+              UPI
+            </div>
+          </div>
+
+          <!-- Secure Payments -->
+          <div class="flex items-center gap-2 text-xs text-gray-300 font-semibold group cursor-pointer">
+            <svg class="w-4 h-4 text-[#A3FF12] group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/>
+            </svg>
+            <span class="group-hover:text-white transition-colors" data-cms="global.footer.span-secure-payments">Secure Payments</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </footer>
+
+  <script src="/js/site-config.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/legal.js"></script>
+  <script src="/js/layout.js"></script>
+</body>
+</html>
