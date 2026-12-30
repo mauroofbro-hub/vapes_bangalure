@@ -107,30 +107,13 @@
         </div>
       </div>
 
-      <!-- Right location selector -->
-      <div class="relative">
-        <button id="city-selector-trigger" class="flex items-center gap-1.5 text-xs font-semibold hover:text-[#A3FF12] transition-colors">
-          <svg class="w-3.5 h-3.5 text-white/70" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-          </svg>
-          <span id="city-current-name">Bangalore</span>
-          <svg class="w-3.5 h-3.5 text-white/60 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-          </svg>
-        </button>
-
-        <!-- City Dropdown Menu -->
-        <div id="city-selector-menu" class="hidden absolute right-0 mt-2 w-40 bg-[#121620] border border-white/10 rounded-lg shadow-2xl py-1 text-xs z-50">
-          <button data-city="Bangalore" class="w-full text-left px-3 py-1.5 hover:bg-[#A3FF12]/10 hover:text-[#A3FF12] transition-colors flex items-center justify-between">
-            <span data-cms="global.topbar.span-bangalore">Bangalore</span>
-            <span class="text-[10px] text-[#A3FF12] font-bold" data-cms="global.topbar.span-25m-fast">25m Fast</span>
-          </button>
-          <button data-city="Mumbai" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-mumbai">Mumbai</button>
-          <button data-city="Delhi NCR" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-delhi-ncr">Delhi NCR</button>
-          <button data-city="Hyderabad" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-hyderabad">Hyderabad</button>
-          <button data-city="Chennai" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-chennai">Chennai</button>
-        </div>
-      </div>
+      <!-- Right Header Email -->
+      <a id="header-email-link" href="mailto:infovapes@gmail.com" class="flex items-center gap-1.5 text-xs font-semibold text-white/85 hover:text-[#A3FF12] transition-colors whitespace-nowrap" data-cms-href="global.topbar.email.href">
+        <svg class="w-3.5 h-3.5 text-[#A3FF12] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+        <span id="header-email-text" data-cms="global.topbar.email">infovapes@gmail.com</span>
+      </a>
 
     </div>
   </div>
@@ -245,15 +228,13 @@
           <span class="text-gray-600">/</span>
           <a href="/collections" class="hover:text-[#A3FF12] transition-colors">Collections</a>
           <span class="text-gray-600">/</span>
-          <span id="breadcrumb-product-name" class="text-white font-semibold">ElfBar Raya D3</span>
+          <span id="breadcrumb-product-name" class="text-white font-semibold">Loading…</span>
         </nav>
 
         <h1 id="hero-product-title" class="font-display font-bold text-2xl sm:text-3xl text-white tracking-tight">
-          ElfBar Raya D3
+          Loading Product…
         </h1>
-        <p id="hero-product-subtitle" class="text-xs sm:text-sm text-gray-300 max-w-xl">
-          Premium disposable vape with smooth flavour and long-lasting performance.
-        </p>
+        <p id="hero-product-subtitle" class="text-xs sm:text-sm text-gray-300 max-w-xl"></p>
       </div>
 
       <!-- Right: Brand / Device Graphic Showcase -->
@@ -281,10 +262,8 @@
             
             <!-- Top Badges: Sale/Best Seller + Heart Wishlist -->
             <div class="flex items-center justify-between relative z-20 mb-2">
-              <span id="detail-badge" class="bg-[#E9FCD4] text-[#2F6803] text-xs font-black uppercase px-3 py-1 rounded-full border border-[#A3FF12]/40 tracking-wider">
-                Best Seller
-              </span>
-              <button id="btn-detail-wishlist" class="p-2 text-gray-400 hover:text-red-500 bg-white rounded-full shadow-sm hover:shadow transition-all" title="Add to Wishlist">
+              <span id="detail-badge" style="display:none" class="bg-[#E9FCD4] text-[#2F6803] text-xs font-black uppercase px-3 py-1 rounded-full border border-[#A3FF12]/40 tracking-wider"></span>
+              <button id="btn-detail-wishlist" class="p-2 text-gray-400 hover:text-red-500 bg-white rounded-full shadow-sm hover:shadow transition-all ml-auto" title="Add to Wishlist">
                 <svg id="wishlist-icon" class="w-5 h-5 fill-none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                 </svg>
@@ -296,7 +275,8 @@
               <!-- Purple / Ambient Vapor Background Blob -->
               <div class="absolute inset-0 bg-radial-gradient from-purple-200/50 via-purple-100/20 to-transparent rounded-full blur-2xl pointer-events-none"></div>
               
-              <img id="main-product-img" src="/assets/product/main_raya_d3.png" alt="Product Image" class="zoom-img relative z-10 max-h-[320px] sm:max-h-[380px] w-auto object-contain drop-shadow-xl transition-all duration-300">
+              <div id="main-image-loader" class="relative z-10 w-56 h-56 sm:w-72 sm:h-72 rounded-2xl bg-gray-100/90 animate-pulse flex items-center justify-center text-xs font-semibold text-gray-400">Loading product…</div>
+              <img id="main-product-img" alt="Product Image" hidden class="zoom-img relative z-10 max-h-[320px] sm:max-h-[380px] w-auto object-contain drop-shadow-xl transition-all duration-300">
               
               <!-- Gallery Navigation Arrows (Left & Right) -->
               <button id="gallery-prev-btn" class="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-gray-700 shadow-md flex items-center justify-center z-20 hover:scale-105 transition-all" title="Previous Image">
@@ -326,7 +306,7 @@
           <!-- Title & Badges -->
           <div class="space-y-2">
             <h2 id="detail-title" class="font-display font-black text-2xl sm:text-3xl lg:text-4xl text-[#0B0D12] tracking-tight">
-              ElfBar Raya D3
+              Loading Product…
             </h2>
 
             <!-- Rating & Social Proof -->
@@ -335,31 +315,21 @@
                 <svg class="w-4 h-4 text-amber-400 fill-current" viewBox="0 0 20 20">
                   <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                 </svg>
-                <span id="detail-rating-number" class="font-bold text-[#0B0D12]">4.8</span>
-                <span id="detail-reviews-count" class="text-gray-500 font-medium">(2.5k reviews)</span>
+                <span id="detail-rating-number" class="font-bold text-[#0B0D12]">—</span>
+                <span id="detail-reviews-count" class="text-gray-500 font-medium"></span>
               </div>
-              <span id="detail-positive-badge" class="bg-[#E9FCD4] text-[#2F6803] text-xs font-extrabold px-3 py-0.5 rounded-full border border-[#A3FF12]/40">
-                98% Positive Reviews
-              </span>
+              <span id="detail-positive-badge" class="bg-[#E9FCD4] text-[#2F6803] text-xs font-extrabold px-3 py-0.5 rounded-full border border-[#A3FF12]/40"></span>
             </div>
           </div>
 
           <!-- Short Description -->
-          <p id="detail-short-desc" class="text-sm text-gray-600 leading-relaxed">
-            Experience smooth and satisfying flavours with ElfBar Raya D3. Designed for long-lasting performance and a premium vaping experience.
-          </p>
+          <p id="detail-short-desc" class="text-sm text-gray-600 leading-relaxed"></p>
 
           <!-- Price Row -->
           <div class="flex items-center gap-3 pt-2 pb-1 border-b border-gray-100">
-            <span id="detail-price" class="font-display font-black text-3xl sm:text-4xl text-[#0B0D12]">
-              ₹2,500
-            </span>
-            <span id="detail-orig-price" class="text-base text-gray-400 line-through font-semibold">
-              ₹3,000
-            </span>
-            <span id="detail-discount-tag" class="bg-[#E9FCD4] text-[#2F6803] text-xs font-black px-2.5 py-1 rounded-full border border-[#A3FF12]/40">
-              17% OFF
-            </span>
+            <span id="detail-price" class="font-display font-black text-3xl sm:text-4xl text-[#0B0D12]">—</span>
+            <span id="detail-orig-price" style="display:none" class="text-base text-gray-400 line-through font-semibold"></span>
+            <span id="detail-discount-tag" style="display:none" class="bg-[#E9FCD4] text-[#2F6803] text-xs font-black px-2.5 py-1 rounded-full border border-[#A3FF12]/40"></span>
           </div>
 
           <!-- 3 Feature Highlights (Pill Cards - Exact Match) -->
@@ -429,6 +399,14 @@
               </button>
             </div>
 
+            <!-- Order on WhatsApp CTA -->
+            <a id="btn-whatsapp-order-main" href="https://wa.me/919876543210" target="_blank" rel="noopener noreferrer" class="w-full bg-[#0B0D12] hover:bg-[#1e2330] text-[#A3FF12] py-3.5 px-6 rounded-full font-black text-sm tracking-wide shadow-md flex items-center justify-center gap-2.5 transition-all hover:scale-[1.01] active:scale-95">
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.997.545 2.012.83 2.801.83h.005c3.18 0 5.767-2.586 5.768-5.766 0-3.18-2.587-5.767-5.778-5.767zm0 10.428c-.808 0-1.6-.217-2.291-.627l-.164-.097-1.701.446.454-1.658-.107-.17c-.451-.718-.689-1.554-.688-2.41 0-2.43 1.977-4.407 4.412-4.407 2.434 0 4.412 1.977 4.412 4.407 0 2.43-1.978 4.409-4.412 4.409z"/>
+              </svg>
+              <span>Order on WhatsApp</span>
+            </a>
+
             <!-- In Stock Notice -->
             <div class="flex items-center gap-2 text-xs font-bold text-emerald-600">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -474,9 +452,7 @@
               <h3 class="font-display font-black text-xl text-[#0B0D12]">
                 Product Description
               </h3>
-              <p id="tab-desc-text" class="text-sm text-gray-600 leading-relaxed">
-                ElfBar Raya D3 is a premium disposable vape designed for a smooth and satisfying experience. With its long-lasting battery and rich flavour, it delivers consistent performance from the first puff to the last.
-              </p>
+              <p id="tab-desc-text" class="text-sm text-gray-600 leading-relaxed"></p>
               
               <!-- Checkmark Bullet List -->
               <ul id="tab-desc-bullets" class="space-y-2.5 text-xs sm:text-sm font-medium text-gray-700">
@@ -497,8 +473,8 @@
 
             <!-- Right: Tab Promo Banner (Exact Match to Ref 2) -->
             <div class="lg:col-span-6">
-              <div class="relative overflow-hidden rounded-2xl bg-[#0B0D12] border border-purple-500/30 p-2 shadow-lg">
-                <img id="tab-brand-banner" src="/assets/product/tab_elfbar_banner.png" alt="ELFBAR Smooth. Stylish. Powerful." class="w-full h-auto object-cover rounded-xl">
+              <div class="relative overflow-hidden rounded-2xl bg-[#0B0D12] border border-purple-500/30 p-2 shadow-lg flex items-center justify-center min-h-[180px]">
+                <img id="tab-brand-banner" hidden alt="Product Showcase" class="w-full max-h-[320px] object-contain rounded-xl">
               </div>
             </div>
           </div>

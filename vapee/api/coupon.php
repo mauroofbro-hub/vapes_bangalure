@@ -15,6 +15,21 @@ try {
     vh_respond(503, ['ok' => false, 'error' => 'Coupons are unavailable right now.']);
 }
 
+if (!$customer) {
+    vh_respond(401, [
+        'ok'            => false,
+        'auth_required' => true,
+        'error'         => 'Please log in or register an account before applying a coupon. Guest checkout is disabled.',
+    ]);
+}
+
+if (!vh_commercial_enabled() && !vh_is_local_simulation()) {
+    vh_respond(403, [
+        'ok'    => false,
+        'error' => 'Coupons and online checkout are currently paused.',
+    ]);
+}
+
 // subtotal from real prices
 $db = vh_pdo();
 $getP = $db->prepare("SELECT published_data FROM products WHERE id = ? AND status = 'published' AND published_data IS NOT NULL");

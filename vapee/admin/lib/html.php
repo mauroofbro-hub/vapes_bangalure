@@ -222,3 +222,41 @@ function vh_apply_values(string $html, array $values): array {
     });
     return [vh_splice($html, array_values($edits)), $applied];
 }
+
+/** Non-destructively update or inject page-level <head> SEO tags on publish. */
+function vh_apply_seo(string $html, ?array $seo): string {
+    if (!$seo) return $html;
+    $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $setOrInsertMeta = static function (string $doc, string $attr, string $name, string $content) use ($esc): string {
+        if ($content === '') return $doc;
+        $val = $esc($content);
+        $re = '/<meta\b[^>]*\b' . preg_quote($attr, '/') . '\s*=\s*["\']' . preg_quote($name, '/') . '["\'][^>]*>/i';
+        $tag = '<meta ' . $attr . '="' . $esc($name) . '" content="' . $val . '">';
+        if (preg_match($re, $doc)) {
+            return preg_replace_callback($re, static fn() => $tag, $doc, 1);
+        }
+        return preg_replace('#</head>#i', "  $tag\n</head>", $doc, 1);
+    };
+
+    $title = trim((string)($seo['meta_title'] ?? ''));
+    if ($title !== '' && preg_match('#<title[^>]*>.*?</title>#is', $html)) {
+        $html = preg_replace_callback('#(<title[^>]*>).*?(</title>)#is', static fn($m) => $m[1] . $esc($title) . $m[2], $html, 1);
+    }
+    $html = $setOrInsertMeta($html, 'name', 'description', trim((string)($seo['meta_description'] ?? '')));
+    $html = $setOrInsertMeta($html, 'name', 'robots', trim((string)($seo['robots'] ?? '')));
+    $html = $setOrInsertMeta($html, 'property', 'og:title', trim((string)($seo['og_title'] ?? '')));
+    $html = $setOrInsertMeta($html, 'property', 'og:description', trim((string)($seo['og_description'] ?? '')));
+    $html = $setOrInsertMeta($html, 'property', 'og:image', trim((string)($seo['og_image'] ?? '')));
+
+    $canon = trim((string)($seo['canonical_url'] ?? ''));
+    if ($canon !== '') {
+        $tag = '<link rel="canonical" href="' . $esc($canon) . '">';
+        $reCanon = '/<link\b[^>]*\brel\s*=\s*["\']canonical["\'][^>]*>/i';
+        if (preg_match($reCanon, $html)) {
+            $html = preg_replace_callback($reCanon, static fn() => $tag, $html, 1);
+        } else {
+            $html = preg_replace('#</head>#i', "  $tag\n</head>", $html, 1);
+        }
+    }
+    return $html;
+}

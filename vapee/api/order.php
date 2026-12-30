@@ -11,6 +11,36 @@ const MAX_QTY = 20;
 
 $in = vh_read_request();
 
+try {
+    $db = vh_pdo();
+    vh_seed_store();
+    vh_customer_session();
+    $customer = vh_customer();
+} catch (Throwable $e) {
+    error_log('VAPE HOUSE order: DB — ' . $e->getMessage());
+    vh_respond(503, ['ok' => false, 'error' => 'We couldn’t take orders right now. Please try again shortly.']);
+}
+
+/* ---------- enforce customer authentication (guest checkout disabled) ---------- */
+if (!$customer) {
+    vh_respond(401, [
+        'ok'            => false,
+        'auth_required' => true,
+        'error'         => 'Please log in or register an account before placing an order. Guest checkout is disabled.',
+    ]);
+}
+
+/* ---------- storefront ordering availability ---------- */
+$cfg = vh_cfg();
+$commercialEnabled = vh_commercial_enabled();
+$isSimulated = !$commercialEnabled && vh_is_local_simulation();
+if (!$commercialEnabled && !$isSimulated) {
+    vh_respond(403, [
+        'ok'    => false,
+        'error' => 'Online ordering is currently unavailable.',
+    ]);
+}
+
 /* ---------- customer details ---------- */
 $name    = vh_clean($in['name'] ?? '', 120);
 $email   = vh_clean($in['email'] ?? '', 190);
@@ -33,22 +63,13 @@ $lines = is_array($in['items'] ?? null) ? array_slice($in['items'], 0, MAX_LINES
 if (!$lines) $errors['items'] = 'Your cart is empty.';
 if ($errors) vh_respond(422, ['ok' => false, 'errors' => $errors, 'error' => reset($errors)]);
 
-try {
-    $db = vh_pdo();
-    vh_seed_store();
-    vh_customer_session();
-    $customer = vh_customer();
-} catch (Throwable $e) {
-    error_log('VAPE HOUSE order: DB — ' . $e->getMessage());
-    vh_respond(503, ['ok' => false, 'error' => 'We couldn’t take orders right now. Please message us on WhatsApp.']);
-}
-
-// spam limit: max 5 orders per visitor per 10 minutes
+// spam limit: configurable per IP per 10 minutes
 $ipHash = vh_ip_hash();
 $since = vh_is_sqlite() ? "datetime('now','-10 minutes')" : '(NOW() - INTERVAL 10 MINUTE)';
+$orderLimit = max(1, (int)($cfg['order_rate_limit'] ?? 5));
 $st = $db->prepare("SELECT COUNT(*) FROM orders WHERE ip_hash = ? AND created_at > $since");
 $st->execute([$ipHash]);
-if ((int)$st->fetchColumn() >= 5) vh_respond(429, ['ok' => false, 'error' => 'Too many orders in a short time. Please try again in a few minutes.']);
+if ((int)$st->fetchColumn() >= $orderLimit) vh_respond(429, ['ok' => false, 'error' => 'Too many orders in a short time. Please try again in a few minutes.']);
 
 /* ---------- items: real prices + stock from the database ---------- */
 $items = [];
@@ -100,8 +121,8 @@ try {
         $c = $db->prepare('SELECT 1 FROM orders WHERE order_no = ?'); $c->execute([$orderNo]);
         if (!$c->fetchColumn()) break;
     }
-    $db->prepare('INSERT INTO orders (order_no, customer_name, phone, email, address, area, notes, payment_method, subtotal, delivery_fee, total, status, ip_hash, customer_id, coupon_code, discount) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-       ->execute([$orderNo, $name, '+91 ' . $digits, ($email ?: ($customer['email'] ?? null)), $address, $area, $notes ?: null, $payment, $subtotal, $deliveryFee, $total, 'new', $ipHash, $customer['id'] ?? null, $coupon['code'] ?? null, $discount]);
+    $db->prepare('INSERT INTO orders (order_no, customer_name, phone, email, address, area, notes, payment_method, subtotal, delivery_fee, total, status, ip_hash, customer_id, coupon_code, discount, is_simulated) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+       ->execute([$orderNo, $name, '+91 ' . $digits, ($email ?: ($customer['email'] ?? null)), $address, $area, $notes ?: null, $payment, $subtotal, $deliveryFee, $total, 'new', $ipHash, $customer['id'] ?? null, $coupon['code'] ?? null, $discount, $isSimulated ? 1 : 0]);
     $orderId = (int)$db->lastInsertId();
     $ins = $db->prepare('INSERT INTO order_items (order_id, product_id, name, color, image, unit_price, qty, line_total) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
     foreach ($items as $it) $ins->execute([$orderId, $it['id'], $it['name'], $it['color'] ?: null, $it['image'], $it['price'], $it['qty'], $it['total']]);
@@ -116,21 +137,31 @@ try {
         $s = $chk->fetchColumn();
         if ($s !== null && $s !== false && (int)$s <= 0) $soldOut = true;
     }
-    // remember delivery details on the customer's account for next time
+    // remember delivery details & create persistent in-app order notification
     if ($customer) {
         $db->prepare('UPDATE customers SET phone = ?, address = ?, area = ? WHERE id = ?')->execute(['+91 ' . $digits, $address, $area, $customer['id']]);
+        $addrCnt = $db->prepare('SELECT COUNT(*) FROM customer_addresses WHERE customer_id = ?');
+        $addrCnt->execute([$customer['id']]);
+        if ((int)$addrCnt->fetchColumn() === 0) {
+            $db->prepare('INSERT INTO customer_addresses (customer_id, label, name, phone, address, area, pincode, is_default) VALUES (?, ?, ?, ?, ?, ?, ?, 1)')
+               ->execute([$customer['id'], 'Default', $name, '+91 ' . $digits, $address, $area, '']);
+        }
+        $notifTitle = "Order #$orderNo placed" . ($isSimulated ? ' (Simulated)' : '');
+        $notifMsg = ($isSimulated ? 'Simulated order ₹' : 'Order ₹') . number_format($total) . " ($payment) recorded and ready for tracking.";
+        $db->prepare('INSERT INTO customer_notifications (customer_id, type, title, message, is_read, created_at) VALUES (?, ?, ?, ?, 0, ?)')
+           ->execute([$customer['id'], 'order', $notifTitle, $notifMsg, vh_now()]);
     }
     $db->commit();
     if ($soldOut) { try { vh_write_products_file(); } catch (Throwable $e) { error_log('VAPE HOUSE order: stock file — ' . $e->getMessage()); } }
 } catch (Throwable $e) {
     if ($db->inTransaction()) $db->rollBack();
     error_log('VAPE HOUSE order: save failed — ' . $e->getMessage());
-    vh_respond(500, ['ok' => false, 'error' => 'Something went wrong placing your order. Please try again or message us on WhatsApp.']);
+    vh_respond(500, ['ok' => false, 'error' => 'Something went wrong placing your order. Please try again.']);
 }
 
-/* ---------- optional email to the shop ---------- */
+/* ---------- optional email to the shop (skipped on local built-in CLI server) ---------- */
 $summary = implode("\n", array_map(fn($it) => "- {$it['qty']} × {$it['name']}" . ($it['color'] ? " ({$it['color']})" : '') . ' — ₹' . number_format($it['total']), $items));
-if (!empty($settings['notify_email']) && filter_var($settings['notify_email'], FILTER_VALIDATE_EMAIL)) {
+if (PHP_SAPI !== 'cli-server' && !$isSimulated && !empty($settings['notify_email']) && filter_var($settings['notify_email'], FILTER_VALIDATE_EMAIL)) {
     $body = "New order #$orderNo\n\n$summary\n\n"
         . ($discount ? "Coupon {$coupon['code']}: −₹" . number_format($discount) . "\n" : '')
         . "Total: ₹" . number_format($total) . " ($payment)\n\n$name\n+91 $digits\n$address\n$area\n" . ($notes ? "\nNote: $notes\n" : '') . "\nOpen the admin: /admin/?p=orders";
@@ -138,8 +169,11 @@ if (!empty($settings['notify_email']) && filter_var($settings['notify_email'], F
 }
 
 /* ---------- WhatsApp confirmation link for the customer ---------- */
-$shopWa = preg_replace('/\D+/', '', (string)$settings['store_whatsapp']);
-$wa = $shopWa ? 'https://wa.me/' . $shopWa . '?text=' . rawurlencode("Hi Vape House! I just placed order #$orderNo (₹" . number_format($total) . ").\n$summary") : null;
+$wa = null;
+if ($commercialEnabled) {
+    $shopWa = preg_replace('/\D+/', '', (string)$settings['store_whatsapp']);
+    $wa = $shopWa ? 'https://wa.me/' . $shopWa . '?text=' . rawurlencode("Hi Vape House! I just placed order #$orderNo (₹" . number_format($total) . ").\n$summary") : null;
+}
 
 vh_respond(200, [
     'ok' => true,
@@ -150,4 +184,5 @@ vh_respond(200, [
     'total' => $total,
     'whatsapp' => $wa,
     'account' => (bool)$customer,
+    'simulated' => $isSimulated,
 ]);

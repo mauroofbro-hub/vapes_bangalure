@@ -7,6 +7,7 @@
 (function () {
   const KEY = 'vapehouse_cart';
   const MAX_QTY = 20;
+  const isCommercial = () => !(window.VH_SHOP && window.VH_SHOP.commercialEnabled === false);
 
   function read() {
     try { const c = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(c) ? c : []; } catch (e) { return []; }
@@ -22,10 +23,18 @@
   function count() { return read().reduce((n, i) => n + (+i.quantity || 1), 0); }
 
   function refresh() {
+    if (!isCommercial()) {
+      ['btn-cart-trigger', 'btn-cart-nav', 'cart-badge', 'cart-badge-count'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && (id === 'cart-badge' || id === 'cart-badge-count')) el.hidden = true;
+      });
+      document.querySelectorAll('.card-cart-btn').forEach((b) => { b.hidden = true; });
+      return;
+    }
     const n = count();
     ['cart-badge-count', 'cart-badge'].forEach((id) => {
       const b = document.getElementById(id);
-      if (b) b.textContent = String(n);
+      if (b) { b.hidden = false; b.textContent = String(n); }
     });
   }
 
@@ -50,6 +59,7 @@
 
   /** Add a product. `p` can be a product object or an id. Returns false if it can't be added. */
   function add(p, qty = 1, color = null, opts = {}) {
+    if (!isCommercial() && !opts.simulate) return false;
     const prod = typeof p === 'string' ? (find(p) || { id: p }) : p;
     if (!prod || !prod.id) return false;
     if (prod.inStock === false) { toast('Sorry — ' + (prod.name || 'this product') + ' is out of stock.'); return false; }
@@ -82,6 +92,7 @@
     const homeCart = e.target.closest('#trending-products .card-cart-btn');
     if (homeCart) {
       e.preventDefault(); e.stopImmediatePropagation();
+      if (!isCommercial()) return;
       const card = homeCart.closest('[data-slug]');
       const slug = (card && card.dataset.slug) || homeCart.dataset.slug;
       if (slug) {

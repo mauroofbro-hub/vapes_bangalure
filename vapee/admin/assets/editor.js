@@ -12,7 +12,7 @@
       { title: 'Basics', fields: [
         { k: 'name', label: 'Product name', type: 'text', req: true },
         { k: 'slug', label: 'Web address', type: 'slug', prefix: '/products/', help: 'Filled in from the name. Letters, numbers and dashes.' },
-        { k: 'brand', label: 'Brand', type: 'text', list: ['Elf Bar', 'Lost Mary', 'Caliburn', 'OXVA', 'Others'] },
+        { k: 'brand', label: 'Brand', type: 'text', list: (P.options.brands && P.options.brands.length) ? P.options.brands : ['Elf Bar', 'Lost Mary', 'Caliburn', 'OXVA', 'Others'] },
         { k: 'category', label: 'Category', type: 'select', options: opt(P.options.categories) },
         { k: 'tagline', label: 'Tagline (one line under the name)', type: 'text', wide: true },
       ]},
@@ -69,6 +69,7 @@
         { k: 'title', label: 'Title', type: 'text', req: true, wide: true },
         { k: 'slug', label: 'Web address', type: 'slug', prefix: '/blog/' },
         { k: 'category', label: 'Category', type: 'select', options: opt(P.options.categories) },
+        { k: 'author', label: 'Author', type: 'text', help: 'e.g. Vape House Editorial' },
         { k: 'tag', label: 'Label shown on the article', type: 'text', help: 'e.g. Vaping Guides' },
         { k: 'date', label: 'Date', type: 'text', help: 'e.g. Mar 10, 2026' },
         { k: 'read', label: 'Reading time', type: 'text', help: 'e.g. 5 min read' },
@@ -83,13 +84,19 @@
       { title: 'Article sections', fields: [
         { k: 'sections', label: 'Sections (numbered headings)', type: 'objects', wide: true, add: 'Add section', item: [
           { k: 'title', label: 'Heading', type: 'text', wide: true },
-          { k: 'body', label: 'Text', type: 'textarea', rows: 7, wide: true, help: 'Blank line = new paragraph · start a line with “- ” for a bullet · **text** for bold' } ] },
+          { k: 'body', label: 'Text', type: 'textarea', rte: true, rows: 7, wide: true, help: 'Blank line = new paragraph · start a line with “- ” for a bullet · **text** for bold' } ] },
       ]},
       { title: 'Quote, key points & shop link', fields: [
         { k: 'quote', label: 'Highlighted quote (shown after section 2)', type: 'textarea', rows: 2, wide: true },
         { k: 'takeaways', label: '“Quick take” key points', type: 'strings', wide: true, add: 'Add key point' },
         { k: 'shop.label', label: '“Shop the story” button text', type: 'text' },
         { k: 'shop.href', label: '“Shop the story” link', type: 'text', help: 'e.g. /collections?category=salts' },
+      ]},
+      { title: 'SEO Metadata', fields: [
+        { k: 'seoTitle', label: 'Meta Title', type: 'text', wide: true, help: 'Optional override for <title>' },
+        { k: 'seoDescription', label: 'Meta Description', type: 'textarea', rows: 2, wide: true },
+        { k: 'canonicalUrl', label: 'Canonical URL', type: 'text', help: 'e.g. /blog/article-slug' },
+        { k: 'ogImage', label: 'Open Graph Share Image', type: 'image' },
       ]},
     ],
   };
@@ -147,7 +154,20 @@
     switch (f.type) {
       case 'textarea': {
         const t = document.createElement('textarea'); t.rows = f.rows || 3; t.value = value ?? '';
-        t.addEventListener('input', () => onChange(t.value)); wrap.append(t); break;
+        t.addEventListener('input', () => onChange(t.value));
+        if (f.rte) {
+          const bar = document.createElement('div'); bar.className = 'rte-bar';
+          const ins = (before, after = '') => {
+            const s = t.selectionStart || 0, e = t.selectionEnd || 0, sel = t.value.slice(s, e) || 'text';
+            t.value = t.value.slice(0, s) + before + sel + after + t.value.slice(e);
+            onChange(t.value); t.focus();
+          };
+          [['Bold', () => ins('**', '**')], ['Bullet', () => ins('\n- ', '')], ['Paragraph', () => ins('\n\n', '')]].forEach(([lbl, fn]) => {
+            const b = document.createElement('button'); b.type = 'button'; b.textContent = lbl; b.addEventListener('click', fn); bar.append(b);
+          });
+          wrap.append(bar);
+        }
+        wrap.append(t); break;
       }
       case 'number': {
         const i = document.createElement('input'); i.type = 'number'; i.value = value ?? '';
@@ -184,7 +204,14 @@
           box.querySelector('.img-path').textContent = v || '—';
         };
         render(value);
-        box.querySelector('.img-ctrl').prepend(uploadButton(value ? 'Replace image' : 'Upload image', (url) => { onChange(url); render(url); }));
+        const btns = document.createElement('div'); btns.className = 'row-btns';
+        btns.append(uploadButton(value ? 'Replace image' : 'Upload image', (url) => { onChange(url); render(url); }));
+        if (window.VH && window.VH.pickMedia) {
+          const pick = document.createElement('button'); pick.type = 'button'; pick.className = 'btn ghost sm'; pick.textContent = 'Media Library';
+          pick.addEventListener('click', () => window.VH.pickMedia((url) => { onChange(url); render(url); }));
+          btns.append(pick);
+        }
+        box.querySelector('.img-ctrl').prepend(btns);
         wrap.append(box); break;
       }
       case 'images': {

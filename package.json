@@ -2,6 +2,8 @@
   "name": "vapee-dev",
   "private": true,
   "scripts": {
-    "dev": "\"C:\\xampp\\php\\php.exe\" -S 127.0.0.1:8000 -t vapee dev-router.php"
+    "dev": "\"C:\\xampp\\php\\php.exe\" -S 127.0.0.1:8000 -t vapee dev-router.php",
+    "db:migrate": "\"C:\\xampp\\php\\php.exe\" vapee/api/migrate.php",
+    "db:seed": "\"C:\\xampp\\php\\php.exe\" vapee/api/migrate.php --seed"
   }
 }

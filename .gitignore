@@ -1,3 +1,13 @@
 node_modules/
 vapee/uploads/
 .playwright-mcp/
+.local-db/
+.env.local
+.env.*.local
+vapee/api/config.local.php
+vapee/api/config.php
+vapee/api/database_update.sql
+deploy/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

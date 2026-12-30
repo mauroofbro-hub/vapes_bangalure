@@ -1,5 +1,5 @@
-# VAPE HOUSE API — block direct access to private files
-<FilesMatch "^(config|config\.example|db)\.php$|\.sql$">
+# VAPE HOUSE API — block direct access to private & CLI migration files
+<FilesMatch "^(config(\.example|\.local)?|db|migrate)\.php$|\.sql$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>

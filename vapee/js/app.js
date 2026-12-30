@@ -429,25 +429,25 @@ function initCategoryDock() {
     'pods': 'Pre-filled and empty replacement magnetic pods compatible with top vape brands.'
   };
 
+  const activateTab = (tab) => {
+    tabs.forEach((t) => t.classList.remove('active'));
+    tab.classList.add('active');
+    const cat = tab.getAttribute('data-category');
+    if (subtitleEl && categoryDescriptions[cat]) {
+      subtitleEl.textContent = categoryDescriptions[cat];
+    }
+  };
+
   tabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      tabs.forEach((t) => t.classList.remove('active'));
-      tab.classList.add('active');
-
+    tab.addEventListener('mouseenter', () => activateTab(tab));
+    tab.addEventListener('focus', () => activateTab(tab));
+    tab.addEventListener('click', (e) => {
+      activateTab(tab);
       const cat = tab.getAttribute('data-category');
-      if (subtitleEl && categoryDescriptions[cat]) {
-        subtitleEl.style.opacity = '0';
-        subtitleEl.style.transform = 'translateY(6px)';
-        setTimeout(() => {
-          subtitleEl.textContent = categoryDescriptions[cat];
-          subtitleEl.style.opacity = '1';
-          subtitleEl.style.transform = 'translateY(0)';
-          subtitleEl.style.transition = 'all 0.3s ease';
-        }, 150);
+      if (tab.tagName !== 'A' && cat) {
+        e.preventDefault();
+        window.location.href = `/collections?category=${encodeURIComponent(cat)}`;
       }
-
-      tab.classList.add('scale-95');
-      setTimeout(() => tab.classList.remove('scale-95'), 150);
     });
   });
 }
@@ -561,12 +561,12 @@ function initModalsAndDrawers() {
       return hay.includes(q);
     }).slice(0, 8);
 
+    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     searchResults.classList.remove('hidden');
     if (matches.length === 0) {
-      searchResults.innerHTML = `<div class="text-xs text-gray-400 py-3 text-center">No products found for "${q.replace(/</g, '&lt;')}".</div>`;
+      searchResults.innerHTML = `<div class="text-xs text-gray-400 py-3 text-center">No products found for "${esc(query.trim())}".</div>`;
       return;
     }
-    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     searchResults.innerHTML = matches.map((p) => `
       <a href="/products/${esc(p.slug)}" class="flex items-center gap-3 p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors">
         <img src="${esc(p.image || 'assets/disposable-vapes-trending.webp')}" alt="${esc(p.name)}" class="w-10 h-10 object-contain rounded-lg bg-[#0B0D12] p-1 flex-shrink-0" />
@@ -683,6 +683,18 @@ function initCategoryAndTrendingSection() {
     });
 
     revealElements.forEach((el) => observer.observe(el));
+    const revealVisibleOrPassed = () => {
+      const vh = window.innerHeight || 900;
+      revealElements.forEach((el) => {
+        if (el.classList.contains('is-visible')) return;
+        if (el.getBoundingClientRect().top < vh * 0.96) {
+          el.classList.add('is-visible');
+          observer.unobserve(el);
+        }
+      });
+    };
+    window.addEventListener('scroll', revealVisibleOrPassed, { passive: true });
+    revealVisibleOrPassed();
   } else {
     revealElements.forEach((el) => el.classList.add('is-visible'));
   }
@@ -721,6 +733,7 @@ function initCategoryAndTrendingSection() {
       }
     });
 
+    const commercialOn = !(window.VH_SHOP && window.VH_SHOP.commercialEnabled === false);
     const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     track.innerHTML = picked.map((p) => {
       const badgeLabel = p.badge || p.categoryLabel || 'Featured';
@@ -730,6 +743,12 @@ function initCategoryAndTrendingSection() {
         : 'bg-[#A3FF12]/20 text-[#A3FF12] border-[#A3FF12]/40';
       const priceStr = Number(p.price || 0).toLocaleString('en-IN');
       const imgSrc = p.image || 'assets/disposable-vapes-trending.webp';
+      const cartBtnHtml = commercialOn ? `
+              <button class="card-cart-btn w-8 h-8 rounded-xl bg-[#A3FF12] text-[#0B0D12] flex items-center justify-center hover:bg-[#8ee607] hover:scale-105 transition-all shadow-md" title="Add to Cart" data-title="${esc(p.name)}" data-price="${esc(p.price)}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+              </button>` : '';
       return `
         <div class="trend-card-item product-card-glass min-w-[240px] sm:min-w-[260px] max-w-[280px] p-4 flex flex-col justify-between group flex-shrink-0" data-cat="${esc(p.category)}" data-slug="${esc(p.slug)}">
           <div class="flex items-center justify-between">
@@ -752,13 +771,9 @@ function initCategoryAndTrendingSection() {
                 </svg>
                 <span class="font-black text-white">${esc(p.rating || '4.8')}</span>
                 <span class="text-gray-400">|</span>
-                <span class="text-gray-800 font-extrabold text-sm">₹${priceStr}</span>
+                <span class="text-[#A3FF12] font-extrabold text-sm">₹${priceStr}</span>
               </div>
-              <button class="card-cart-btn w-8 h-8 rounded-xl bg-[#A3FF12] text-[#0B0D12] flex items-center justify-center hover:bg-[#8ee607] hover:scale-105 transition-all shadow-md" title="Add to Cart" data-title="${esc(p.name)}" data-price="${esc(p.price)}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-              </button>
+              ${cartBtnHtml}
             </div>
           </div>
         </div>
@@ -1024,11 +1039,9 @@ function initFloatingActionControls() {
   if (btnBackToTop) {
     // Show/hide based on scroll offset (threshold: 350px)
     const handleScroll = () => {
-      if (window.scrollY > 350) {
-        btnBackToTop.classList.add('is-visible');
-      } else {
-        btnBackToTop.classList.remove('is-visible');
-      }
+      const vis = window.scrollY > 200;
+      btnBackToTop.classList.toggle('is-visible', vis);
+      btnBackToTop.closest('.floating-btn-item')?.classList.toggle('is-visible', vis);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });

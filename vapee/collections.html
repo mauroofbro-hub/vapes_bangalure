@@ -83,30 +83,13 @@
         </div>
       </div>
 
-      <!-- Right location selector -->
-      <div class="relative">
-        <button id="city-selector-trigger" class="flex items-center gap-1.5 text-xs font-semibold hover:text-[#A3FF12] transition-colors">
-          <svg class="w-3.5 h-3.5 text-white/70" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-          </svg>
-          <span id="city-current-name">Bangalore</span>
-          <svg class="w-3.5 h-3.5 text-white/60 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-          </svg>
-        </button>
-
-        <!-- City Dropdown Menu -->
-        <div id="city-selector-menu" class="hidden absolute right-0 mt-2 w-40 bg-[#121620] border border-white/10 rounded-lg shadow-2xl py-1 text-xs z-50">
-          <button data-city="Bangalore" class="w-full text-left px-3 py-1.5 hover:bg-[#A3FF12]/10 hover:text-[#A3FF12] transition-colors flex items-center justify-between">
-            <span data-cms="global.topbar.span-bangalore">Bangalore</span>
-            <span class="text-[10px] text-[#A3FF12] font-bold" data-cms="global.topbar.span-25m-fast">25m Fast</span>
-          </button>
-          <button data-city="Mumbai" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-mumbai">Mumbai</button>
-          <button data-city="Delhi NCR" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-delhi-ncr">Delhi NCR</button>
-          <button data-city="Hyderabad" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-hyderabad">Hyderabad</button>
-          <button data-city="Chennai" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-chennai">Chennai</button>
-        </div>
-      </div>
+      <!-- Right Header Email -->
+      <a id="header-email-link" href="mailto:infovapes@gmail.com" class="flex items-center gap-1.5 text-xs font-semibold text-white/85 hover:text-[#A3FF12] transition-colors whitespace-nowrap" data-cms-href="global.topbar.email.href">
+        <svg class="w-3.5 h-3.5 text-[#A3FF12] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+        <span id="header-email-text" data-cms="global.topbar.email">infovapes@gmail.com</span>
+      </a>
 
     </div>
   </div>

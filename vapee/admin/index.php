@@ -4,6 +4,7 @@
    ------------------------------------------------------------------------- */
 declare(strict_types=1);
 require __DIR__ . '/lib/bootstrap.php';
+require __DIR__ . '/lib/publish.php';
 header('Cache-Control: no-store');
 vh_session();
 
@@ -17,8 +18,8 @@ try { $db = vh_pdo(); }
 catch (Throwable $e) {
     error_log('VAPE HOUSE CMS DB: ' . $e->getMessage());
     page_open('Setup needed', false);
-    echo '<div class="auth-card"><h1>Database not connected</h1><p class="muted">' . h($e->getMessage()) . '</p>'
-       . '<p class="muted">Open <code>api/config.php</code> on the server and check the database name, user and password. See <code>DATABASE_SETUP.md</code>.</p></div>';
+    echo '<div class="auth-card"><h1>Database not connected</h1><p class="muted">Could not connect to the configured database.</p>'
+       . '<p class="muted">Check <code>api/config.php</code> on the server and review the server error log for connection details.</p></div>';
     page_close(); exit;
 }
 
@@ -31,45 +32,89 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!preg_match('/^[A-Za-z0-9_.@-]{3,60}$/', $u)) { flash('Username: 3–60 letters, numbers, . _ - @', 'err'); go('/admin/?p=setup'); }
         if (strlen($p1) < 10) { flash('Password must be at least 10 characters.', 'err'); go('/admin/?p=setup'); }
         if ($p1 !== $p2) { flash('The two passwords don’t match.', 'err'); go('/admin/?p=setup'); }
-        $db->prepare('INSERT INTO admin_users (username, password_hash, created_at) VALUES (?, ?, ?)')->execute([$u, password_hash($p1, PASSWORD_DEFAULT), vh_now()]);
-        session_regenerate_id(true); $_SESSION['admin_user'] = $u; unset($_SESSION['csrf']);
+        $db->prepare("INSERT INTO admin_users (username, password_hash, role, status, created_at) VALUES (?, ?, 'super_admin', 'active', ?)")->execute([$u, password_hash($p1, PASSWORD_DEFAULT), vh_now()]);
+        session_regenerate_id(true); $_SESSION['admin_user'] = $u; $_SESSION['admin_role'] = 'super_admin'; unset($_SESSION['csrf']);
+        vh_audit('admin.setup', 'admin_user', $u);
         flash('Welcome! Your admin account is ready.'); go('/admin/');
     }
 
     if ($view === 'login') {
         if (vh_too_many_logins()) { flash('Too many attempts. Please wait 15 minutes and try again.', 'err'); go('/admin/?p=login'); }
         $u = trim((string)($_POST['username'] ?? '')); $p = (string)($_POST['password'] ?? '');
-        $st = $db->prepare('SELECT username, password_hash FROM admin_users WHERE username = ?'); $st->execute([$u]); $row = $st->fetch();
+        $st = $db->prepare('SELECT username, password_hash, role, status FROM admin_users WHERE username = ?'); $st->execute([$u]); $row = $st->fetch();
         if (!$row || !password_verify($p, $row['password_hash'])) { vh_log_failed_login(); usleep(400000); flash('Wrong username or password.', 'err'); go('/admin/?p=login'); }
+        if (($row['status'] ?? 'active') !== 'active') { flash('This admin account is disabled.', 'err'); go('/admin/?p=login'); }
         if (password_needs_rehash($row['password_hash'], PASSWORD_DEFAULT)) {
             $db->prepare('UPDATE admin_users SET password_hash = ? WHERE username = ?')->execute([password_hash($p, PASSWORD_DEFAULT), $u]);
         }
         $db->prepare('UPDATE admin_users SET last_login_at = ? WHERE username = ?')->execute([vh_now(), $u]);
-        session_regenerate_id(true); $_SESSION['admin_user'] = $row['username']; unset($_SESSION['csrf']);
+        session_regenerate_id(true); $_SESSION['admin_user'] = $row['username']; $_SESSION['admin_role'] = $row['role'] ?? 'super_admin'; unset($_SESSION['csrf']);
+        vh_audit('admin.login', 'admin_user', $row['username']);
         go('/admin/');
     }
 
-    if ($view === 'logout') { $_SESSION = []; session_destroy(); go('/admin/?p=login'); }
+    if ($view === 'logout') {
+        $_SESSION = [];
+        if (ini_get('session.use_cookies')) {
+            $p = session_get_cookie_params();
+            setcookie(session_name(), '', [
+                'expires'  => time() - 3600,
+                'path'     => $p['path'] ?? '/admin',
+                'domain'   => $p['domain'] ?? '',
+                'secure'   => (bool)($p['secure'] ?? false),
+                'httponly' => true,
+                'samesite' => $p['samesite'] ?? 'Strict',
+            ]);
+        }
+        session_destroy();
+        go('/admin/?p=login');
+    }
 
     /* ---- settings ---- */
     if ($view === 'settings' && vh_user()) {
+        if (!vh_can('settings')) { flash('Permission denied.', 'err'); go('/admin/'); }
         $wa = preg_replace('/\D+/', '', (string)($_POST['store_whatsapp'] ?? ''));
         if ($wa !== '' && strlen($wa) === 10) $wa = '91' . $wa;
         if ($wa !== '' && !preg_match('/^\d{11,15}$/', $wa)) { flash('WhatsApp number: use country code + number, e.g. 919876543210.', 'err'); go('/admin/?p=settings'); }
         $email = trim((string)($_POST['notify_email'] ?? ''));
         if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) { flash('Order alert email isn’t valid.', 'err'); go('/admin/?p=settings'); }
+        $supEmail = trim((string)($_POST['support_email'] ?? ''));
+        if ($supEmail !== '' && !filter_var($supEmail, FILTER_VALIDATE_EMAIL)) { flash('Support email isn’t valid.', 'err'); go('/admin/?p=settings'); }
+        $hex = static fn(string $k, string $def): string => preg_match('/^#[0-9A-Fa-f]{6}$/', trim((string)($_POST[$k] ?? ''))) ? strtoupper(trim((string)$_POST[$k])) : $def;
+        $urlClean = static fn(string $k): string => mb_substr(trim((string)($_POST[$k] ?? '')), 0, 260);
         $vals = [
             'store_whatsapp' => $wa,
             'whatsapp_message' => mb_substr(trim(strip_tags((string)($_POST['whatsapp_message'] ?? ''))), 0, 200),
             'store_phone' => mb_substr(preg_replace('/[^\d+ ]/', '', (string)($_POST['store_phone'] ?? '')), 0, 20),
             'notify_email' => $email,
+            'support_email' => $supEmail,
+            'business_address' => mb_substr(trim(strip_tags((string)($_POST['business_address'] ?? ''))), 0, 240),
             'delivery_fee' => (string)max(0, (int)($_POST['delivery_fee'] ?? 0)),
             'free_delivery_over' => (string)max(0, (int)($_POST['free_delivery_over'] ?? 0)),
+            'site_logo' => vh_img_ok($urlClean('site_logo')) ? $urlClean('site_logo') : '/assets/footer/noxi_logo.png',
+            'site_favicon' => vh_img_ok($urlClean('site_favicon')) ? $urlClean('site_favicon') : '',
+            'brand_ink' => $hex('brand_ink', '#0B0D12'),
+            'brand_purple' => $hex('brand_purple', '#8B00FF'),
+            'brand_lime' => $hex('brand_lime', '#A3FF12'),
+            'social_instagram' => $urlClean('social_instagram'),
+            'social_twitter' => $urlClean('social_twitter'),
+            'social_youtube' => $urlClean('social_youtube'),
+            'social_facebook' => $urlClean('social_facebook'),
+            'announcement_enabled' => !empty($_POST['announcement_enabled']) ? '1' : '0',
+            'announcement_text' => mb_substr(trim(strip_tags((string)($_POST['announcement_text'] ?? ''))), 0, 240),
+            'footer_copyright' => mb_substr(trim(strip_tags((string)($_POST['footer_copyright'] ?? ''))), 0, 200),
+            'footer_disclaimer' => mb_substr(trim(strip_tags((string)($_POST['footer_disclaimer'] ?? ''))), 0, 200),
+            'email_order_alerts' => !empty($_POST['email_order_alerts']) ? '1' : '0',
+            'email_contact_alerts' => !empty($_POST['email_contact_alerts']) ? '1' : '0',
+            'commercial_enabled' => !empty($_POST['commercial_enabled']) ? '1' : '0',
+            'maintenance_mode' => !empty($_POST['maintenance_mode']) ? '1' : '0',
+            'maintenance_message' => mb_substr(trim(strip_tags((string)($_POST['maintenance_message'] ?? ''))), 0, 300),
         ];
         foreach ($vals as $k => $v) {
             $db->prepare('DELETE FROM settings WHERE k = ?')->execute([$k]);
             $db->prepare('INSERT INTO settings (k, v) VALUES (?, ?)')->execute([$k, $v]);
         }
+        vh_audit('settings.save', 'settings', 'site');
         try { vh_write_site_config(); flash('Settings saved — live on the website now.'); }
         catch (Throwable $e) { flash('Saved, but could not update js/site-config.js: ' . $e->getMessage(), 'err'); }
         go('/admin/?p=settings');
@@ -77,6 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     /* ---- coupons ---- */
     if ($view === 'coupon' && vh_user()) {
+        if (!vh_can('coupons')) { flash('Permission denied.', 'err'); go('/admin/'); }
         vh_seed_store();
         $id = (int)($_POST['id'] ?? 0);
         if (($_POST['do'] ?? '') === 'delete' && $id) {
@@ -115,9 +161,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     /* ---- customers ---- */
     if ($view === 'customer' && vh_user()) {
+        if (!vh_can('customers')) { flash('Permission denied.', 'err'); go('/admin/'); }
         $id = (int)($_POST['id'] ?? 0);
         $status = ($_POST['status'] ?? '') === 'blocked' ? 'blocked' : 'active';
         $db->prepare('UPDATE customers SET status = ? WHERE id = ?')->execute([$status, $id]);
+        vh_audit('customer.status', 'customer', (string)$id, $status);
         flash($status === 'blocked' ? 'Customer blocked — they can no longer log in.' : 'Customer unblocked.');
         go('/admin/?p=customer&id=' . $id);
     }
@@ -128,6 +176,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!password_verify($cur, (string)$st->fetchColumn())) { flash('Current password is wrong.', 'err'); go('/admin/?p=account'); }
         if (strlen($p1) < 10 || $p1 !== $p2) { flash('New password must be 10+ characters and match.', 'err'); go('/admin/?p=account'); }
         $db->prepare('UPDATE admin_users SET password_hash = ? WHERE username = ?')->execute([password_hash($p1, PASSWORD_DEFAULT), vh_user()]);
+        vh_audit('admin.password', 'admin_user', vh_user());
         session_regenerate_id(true); flash('Password changed.'); go('/admin/?p=account');
     }
     go('/admin/');
@@ -140,6 +189,8 @@ elseif (in_array($view, ['setup', 'login'], true)) go('/admin/');
 
 /* CSV export (GET) */
 if ($view === 'export' && vh_user()) {
+    if (!vh_can('subscribers')) { flash('Permission denied.', 'err'); go('/admin/'); }
+    vh_audit('subscribers.export', 'subscribers', 'csv');
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="subscribers-' . date('Y-m-d') . '.csv"');
     $o = fopen('php://output', 'w');
@@ -155,6 +206,30 @@ if ($view === 'export' && vh_user()) {
 /* =====================================================================
    LAYOUT
    ===================================================================== */
+function vh_icon(string $name): string {
+    $icons = [
+        'dash'     => '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+        'orders'   => '<path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/>',
+        'box'      => '<path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+        'layers'   => '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+        'award'    => '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>',
+        'tag'      => '<path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
+        'file'     => '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+        'zap'      => '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+        'image'    => '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+        'edit'     => '<path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+        'help'     => '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+        'globe'    => '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>',
+        'users'    => '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>',
+        'mail'     => '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
+        'star'     => '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+        'settings' => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>',
+        'shield'   => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+        'lock'     => '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>',
+    ];
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' . ($icons[$name] ?? $icons['file']) . '</svg>';
+}
+
 function page_open(string $title, bool $withNav = true, string $active = ''): void {
     $csrf = vh_csrf();
     ?><!DOCTYPE html>
@@ -175,33 +250,71 @@ function page_open(string $title, bool $withNav = true, string $active = ''): vo
     $pending = vh_pending_count();
     $newMsgs = 0; try { $newMsgs = (int)vh_pdo()->query("SELECT COUNT(*) FROM contact_messages WHERE status = 'new'")->fetchColumn(); } catch (Throwable $e) {}
     $newOrders = 0; try { $newOrders = (int)vh_pdo()->query("SELECT COUNT(*) FROM orders WHERE status = 'new'")->fetchColumn(); } catch (Throwable $e) {}
+    $chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>';
 ?>
   <aside class="side">
     <a href="/admin/" class="brand"><span>VAPE</span><b>HOUSE</b><em>Admin</em></a>
     <nav>
-      <div class="nav-label">Overview</div>
-      <a href="/admin/" class="<?= $active === 'home' ? 'on' : '' ?>"><i>◧</i>Dashboard</a>
-      <div class="nav-label">Shop</div>
-      <a href="/admin/?p=orders" class="<?= str_starts_with($active, 'orders') ? 'on' : '' ?>"><i>🧾</i>Orders<?php if ($newOrders): ?><span class="pill"><?= $newOrders ?></span><?php endif; ?></a>
-      <a href="/admin/?p=customers" class="<?= str_starts_with($active, 'customers') ? 'on' : '' ?>"><i>👤</i>Customers</a>
-      <a href="/admin/?p=coupons" class="<?= str_starts_with($active, 'coupons') ? 'on' : '' ?>"><i>🏷</i>Coupons</a>
-      <a href="/admin/?p=products" class="<?= str_starts_with($active, 'products') ? 'on' : '' ?>"><i>▦</i>Products</a>
-      <a href="/admin/?p=posts" class="<?= str_starts_with($active, 'posts') ? 'on' : '' ?>"><i>✎</i>Blog articles</a>
-      <div class="nav-label">Edit pages</div>
-      <?php foreach ($m['pages'] as $p): ?>
-        <a href="/admin/?p=edit&page=<?= h($p['id']) ?>" class="<?= $active === 'edit:' . $p['id'] ? 'on' : '' ?>"><i>▤</i><?= h($p['label']) ?></a>
-      <?php endforeach; ?>
-      <a href="/admin/?p=edit&page=global" class="<?= $active === 'edit:global' ? 'on' : '' ?>"><i>◎</i>Header &amp; footer</a>
-      <div class="nav-label">Customers</div>
-      <a href="/admin/?p=messages" class="<?= $active === 'messages' ? 'on' : '' ?>"><i>✉</i>Messages<?php if ($newMsgs): ?><span class="pill"><?= $newMsgs ?></span><?php endif; ?></a>
-      <a href="/admin/?p=subscribers" class="<?= $active === 'subscribers' ? 'on' : '' ?>"><i>★</i>Subscribers</a>
-      <div class="nav-label">Account</div>
-      <a href="/admin/?p=settings" class="<?= $active === 'settings' ? 'on' : '' ?>"><i>⚙</i>Shop settings</a>
-      <a href="/admin/?p=account" class="<?= $active === 'account' ? 'on' : '' ?>"><i>🔒</i>My account</a>
+      <div class="nav-group" data-group="overview">
+        <button type="button" class="nav-group-btn">Overview <?= $chev ?></button>
+        <div class="nav-group-items">
+          <a href="/admin/" class="<?= $active === 'home' ? 'on' : '' ?>"><?= vh_icon('dash') ?>Dashboard</a>
+        </div>
+      </div>
+
+      <div class="nav-group" data-group="commerce">
+        <button type="button" class="nav-group-btn">Commerce <?= $chev ?></button>
+        <div class="nav-group-items">
+          <a href="/admin/?p=orders" class="<?= str_starts_with($active, 'orders') ? 'on' : '' ?>"><?= vh_icon('orders') ?>Orders<?php if ($newOrders): ?><span class="pill"><?= $newOrders ?></span><?php endif; ?></a>
+          <a href="/admin/?p=products" class="<?= str_starts_with($active, 'products') ? 'on' : '' ?>"><?= vh_icon('box') ?>Products</a>
+          <a href="/admin/?p=categories" class="<?= $active === 'categories' ? 'on' : '' ?>"><?= vh_icon('layers') ?>Categories</a>
+          <a href="/admin/?p=brands" class="<?= $active === 'brands' ? 'on' : '' ?>"><?= vh_icon('award') ?>Brands</a>
+          <?php if (vh_can('coupons')): ?><a href="/admin/?p=coupons" class="<?= str_starts_with($active, 'coupons') ? 'on' : '' ?>"><?= vh_icon('tag') ?>Coupons</a><?php endif; ?>
+        </div>
+      </div>
+
+      <div class="nav-group" data-group="cms">
+        <button type="button" class="nav-group-btn">Content &amp; CMS <?= $chev ?></button>
+        <div class="nav-group-items">
+          <a href="/admin/?p=pages" class="<?= $active === 'pages' ? 'on' : '' ?>"><?= vh_icon('file') ?>Website Pages</a>
+          <a href="/admin/?p=deals-cms" class="<?= $active === 'deals-cms' ? 'on' : '' ?>"><?= vh_icon('zap') ?>Offers &amp; Deals CMS</a>
+          <a href="/admin/?p=media" class="<?= $active === 'media' ? 'on' : '' ?>"><?= vh_icon('image') ?>Media Library</a>
+          <a href="/admin/?p=posts" class="<?= str_starts_with($active, 'posts') ? 'on' : '' ?>"><?= vh_icon('edit') ?>Blog Articles</a>
+          <a href="/admin/?p=faqs" class="<?= $active === 'faqs' ? 'on' : '' ?>"><?= vh_icon('help') ?>FAQs</a>
+          <a href="/admin/?p=seo" class="<?= $active === 'seo' ? 'on' : '' ?>"><?= vh_icon('globe') ?>SEO &amp; Sitemap</a>
+          <?php foreach ($m['pages'] as $p): ?>
+            <a href="/admin/?p=edit&page=<?= h($p['id']) ?>" class="<?= $active === 'edit:' . $p['id'] ? 'on' : '' ?>"><?= vh_icon('file') ?><?= h($p['label']) ?></a>
+          <?php endforeach; ?>
+          <a href="/admin/?p=edit&page=global" class="<?= $active === 'edit:global' ? 'on' : '' ?>"><?= vh_icon('layers') ?>Header &amp; Footer</a>
+        </div>
+      </div>
+
+      <div class="nav-group" data-group="audience">
+        <button type="button" class="nav-group-btn">Audience <?= $chev ?></button>
+        <div class="nav-group-items">
+          <a href="/admin/?p=customers" class="<?= str_starts_with($active, 'customers') ? 'on' : '' ?>"><?= vh_icon('users') ?>Customers</a>
+          <a href="/admin/?p=messages" class="<?= $active === 'messages' ? 'on' : '' ?>"><?= vh_icon('mail') ?>Messages<?php if ($newMsgs): ?><span class="pill"><?= $newMsgs ?></span><?php endif; ?></a>
+          <a href="/admin/?p=subscribers" class="<?= $active === 'subscribers' ? 'on' : '' ?>"><?= vh_icon('star') ?>Subscribers</a>
+        </div>
+      </div>
+
+      <div class="nav-group" data-group="system">
+        <button type="button" class="nav-group-btn">System &amp; Security <?= $chev ?></button>
+        <div class="nav-group-items">
+          <?php if (vh_can('settings')): ?><a href="/admin/?p=settings" class="<?= $active === 'settings' ? 'on' : '' ?>"><?= vh_icon('settings') ?>Website Settings</a><?php endif; ?>
+          <?php if (vh_can('users')): ?><a href="/admin/?p=users" class="<?= $active === 'users' ? 'on' : '' ?>"><?= vh_icon('users') ?>Users &amp; Roles</a><?php endif; ?>
+          <?php if (vh_can('security')): ?><a href="/admin/?p=security" class="<?= $active === 'security' ? 'on' : '' ?>"><?= vh_icon('shield') ?>Security &amp; Backups</a><?php endif; ?>
+          <a href="/admin/?p=account" class="<?= $active === 'account' ? 'on' : '' ?>"><?= vh_icon('lock') ?>My Account</a>
+        </div>
+      </div>
     </nav>
     <form method="post" action="/admin/?p=logout" class="logout">
       <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
-      <span><?= h(vh_user()) ?></span><button type="submit">Log out</button>
+      <div class="logout-user">
+        <span><?= h(vh_user()) ?></span>
+        <em class="role-chip"><?= h(VH_ADMIN_ROLES[vh_user_role()] ?? vh_user_role()) ?></em>
+      </div>
+      <button type="submit">Log out</button>
     </form>
   </aside>
   <div class="main">
@@ -210,9 +323,11 @@ function page_open(string $title, bool $withNav = true, string $active = ''): vo
       <h1><?= h($title) ?></h1>
       <div class="top-actions">
         <a class="btn ghost" href="/" target="_blank" rel="noopener">View website ↗</a>
+        <?php if (vh_can('publish')): ?>
         <button class="btn publish" id="btn-publish" type="button" data-pending="<?= $pending ?>">
           Publish<?php if ($pending): ?> <span class="count"><?= $pending ?></span><?php endif; ?>
         </button>
+        <?php endif; ?>
       </div>
     </header>
     <div class="content">
@@ -225,8 +340,13 @@ function page_open(string $title, bool $withNav = true, string $active = ''): vo
 }
 
 function page_close(bool $withNav = true): void {
-    if ($withNav) echo '</div></div>';
-    else echo '</div>';
+    if ($withNav) {
+        echo '</div></div>';
+        echo '<div id="vh-media-modal" class="vh-modal-backdrop" hidden><div class="vh-modal"><div class="vh-modal-head"><h3>Choose Image from Media Library</h3><button type="button" class="btn ghost sm" id="vh-media-close">Close</button></div><div class="vh-modal-body"><input type="search" id="vh-media-filter" placeholder="Filter images…"><div id="vh-media-picker-grid" class="picker-grid"></div></div></div></div>';
+        echo '<div id="vh-confirm-modal" class="vh-modal-backdrop" hidden><div class="vh-modal sm"><div class="vh-modal-head"><h3 id="vh-confirm-title">Confirm Action</h3></div><div class="vh-modal-body"><p id="vh-confirm-msg" class="muted"></p></div><div class="vh-modal-foot"><button type="button" class="btn ghost" id="vh-confirm-no">Cancel</button><button type="button" class="btn lime" id="vh-confirm-yes">Confirm</button></div></div></div>';
+    } else {
+        echo '</div>';
+    }
     echo '<div id="toast" class="toast" role="status" aria-live="polite"></div>';
     echo '<script src="/admin/assets/admin.js"></script>';
     if (!empty($GLOBALS['vh_editor'])) echo '<script src="/admin/assets/editor.js"></script>';
@@ -282,6 +402,7 @@ case 'edit':
     else { $pg = null; foreach ($m['pages'] as $p) if ($p['id'] === $pageId) $pg = $p; }
     if (!$pg) { go('/admin/'); }
     $saved = vh_saved();
+    $secCfg = vh_page_sections($pg['id']);
     page_open('Edit · ' . $pg['label'], true, 'edit:' . $pg['id']); ?>
     <div class="edit-head">
       <p class="muted">
@@ -290,9 +411,22 @@ case 'edit':
       </p>
       <div class="edit-tools">
         <input type="search" id="field-search" placeholder="Search text on this page…">
-        <a class="btn ghost" href="<?= h($pg['url']) ?>" target="_blank" rel="noopener">Open page ↗</a>
+        <?php if ($pg['id'] === 'deals'): ?><a class="btn ghost" href="/admin/?p=deals-cms">Deals CMS</a><?php endif; ?>
+        <a class="btn ghost" href="<?= h($pg['url']) ?>" target="_blank" rel="noopener">Preview page ↗</a>
       </div>
     </div>
+    <?php if ($pg['id'] !== 'global'): ?>
+    <div class="card" id="page-sections-card" data-page="<?= h($pg['id']) ?>" style="padding:14px 18px">
+      <div class="edit-head" style="margin:0 0 10px"><b style="font-size:13.5px">Section Visibility</b><button type="button" class="btn ghost sm" id="btn-save-sections">Save Visibility</button></div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px">
+        <?php foreach ($pg['sections'] as $si => $sec):
+          $sKey = 'sec_' . $si;
+          $vis = !isset($secCfg[$sKey]) || !empty($secCfg[$sKey]['visible']); ?>
+          <label class="inline-check" style="font-size:12.5px"><input type="checkbox" class="js-sec-vis" data-key="<?= h($sKey) ?>" data-order="<?= $si * 10 ?>" <?= $vis ? 'checked' : '' ?>> <?= h($sec['label']) ?></label>
+        <?php endforeach; ?>
+      </div>
+    </div>
+    <?php endif; ?>
     <?php foreach ($pg['sections'] as $si => $sec): ?>
       <section class="sec<?= $si === 0 ? ' open' : '' ?>">
         <button type="button" class="sec-head" aria-expanded="<?= $si === 0 ? 'true' : 'false' ?>">
@@ -321,7 +455,10 @@ case 'edit':
                 <div class="img-prev"><img src="<?= h(preview_src($val['src'])) ?>" alt="" loading="lazy"></div>
                 <div class="img-ctrl">
                   <input type="hidden" class="img-src" value="<?= h($val['src']) ?>" data-default="<?= h($f['default']['src']) ?>">
-                  <label class="btn ghost upload">Upload new image<input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,.avif" hidden></label>
+                  <div class="row-btns">
+                    <label class="btn ghost upload">Upload new image<input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,.avif" hidden></label>
+                    <button type="button" class="btn ghost sm js-field-media">Media Library</button>
+                  </div>
                   <label class="small">Description (alt text)<input class="img-alt" id="f-<?= h($f['key']) ?>" value="<?= h($val['alt']) ?>" data-default="<?= h($f['default']['alt']) ?>"></label>
                   <span class="hint">JPG, PNG, WEBP, AVIF or GIF · max 5 MB · keep a similar shape to the original</span>
                 </div>
@@ -347,43 +484,8 @@ case 'edit':
 
 /* -------------------- PRODUCTS -------------------- */
 case 'products':
-    vh_seed_store();
-    $items = vh_products();
-    $cat = (string)($_GET['cat'] ?? '');
-    page_open('Products', true, 'products'); ?>
-    <div class="edit-head">
-      <div class="chips">
-        <a class="chip <?= $cat === '' ? 'on' : '' ?>" href="/admin/?p=products">All <b><?= count($items) ?></b></a>
-        <?php foreach (VH_CATEGORIES as $k => $l): $n = count(array_filter($items, fn($r) => ($r['d']['category'] ?? '') === $k)); if (!$n) continue; ?>
-          <a class="chip <?= $cat === $k ? 'on' : '' ?>" href="/admin/?p=products&cat=<?= h($k) ?>"><?= h($l) ?> <b><?= $n ?></b></a>
-        <?php endforeach; ?>
-      </div>
-      <div class="edit-tools">
-        <input type="search" id="list-search" placeholder="Search products…">
-        <a class="btn lime" href="/admin/?p=product">+ Add product</a>
-      </div>
-    </div>
-    <div class="plist">
-      <?php foreach ($items as $r):
-        $d = $r['d'];
-        if ($cat !== '' && ($d['category'] ?? '') !== $cat) continue;
-        $pending = $r['published_at'] === null || $r['updated_at'] > $r['published_at'];
-        $stockTxt = $r['stock'] === null ? 'Not tracked' : ((int)$r['stock'] > 0 ? (int)$r['stock'] . ' in stock' : 'Out of stock');
-      ?>
-        <a class="prow" href="/admin/?p=product&id=<?= h($r['id']) ?>" data-search="<?= h(mb_strtolower(($d['name'] ?? '') . ' ' . ($d['brand'] ?? '') . ' ' . ($d['categoryLabel'] ?? ''))) ?>">
-          <span class="prow-img"><?php if (!empty($d['image'])): ?><img src="<?= h(img_url($d['image'])) ?>" alt="" loading="lazy"><?php endif; ?></span>
-          <span class="prow-main">
-            <b><?= h($d['name'] ?? '') ?></b>
-            <small><?= h($d['brand'] ?? '') ?> · <?= h($d['categoryLabel'] ?? '') ?><?= !$r['listed'] ? ' · not shown in Collections' : '' ?></small>
-          </span>
-          <span class="prow-price"><?= money((int)($d['price'] ?? 0)) ?><?php if (($d['originalPrice'] ?? 0) > ($d['price'] ?? 0)): ?> <s><?= money((int)$d['originalPrice']) ?></s><?php endif; ?></span>
-          <span class="prow-stock <?= $r['stock'] !== null && (int)$r['stock'] <= 0 ? 'out' : '' ?>"><?= h($stockTxt) ?></span>
-          <span class="state <?= $r['status'] === 'hidden' ? 'original' : 'live' ?>"><?= $r['status'] === 'hidden' ? 'Hidden' : 'Visible' ?></span>
-          <?php if ($pending): ?><span class="state pending">Not published</span><?php endif; ?>
-        </a>
-      <?php endforeach; ?>
-    </div>
-    <?php page_close(); break;
+    require __DIR__ . '/lib/views/products.php';
+    break;
 
 case 'product':
     vh_seed_store();
@@ -398,9 +500,30 @@ case 'product':
         'originalId' => $r['id'] ?? '',
         'data' => $d,
         'meta' => ['status' => $r['status'] ?? 'published', 'listed' => $r ? (bool)$r['listed'] : true, 'trackStock' => $r && $r['stock'] !== null, 'stock' => $r['stock'] ?? 10, 'sort' => (int)($r['sort_order'] ?? 0)],
-        'options' => ['categories' => VH_CATEGORIES],
+        'options' => ['categories' => vh_category_map(), 'brands' => array_column(vh_brands(), 'name')],
     ]);
     page_close(); break;
+
+case 'categories':
+case 'brands':
+case 'deals-cms':
+case 'faqs':
+case 'pages':
+    require __DIR__ . '/lib/views/taxonomy.php';
+    break;
+
+case 'media':
+    require __DIR__ . '/lib/views/media.php';
+    break;
+
+case 'seo':
+    require __DIR__ . '/lib/views/seo.php';
+    break;
+
+case 'users':
+case 'security':
+    require __DIR__ . '/lib/views/settings_security.php';
+    break;
 
 /* -------------------- BLOG ARTICLES -------------------- */
 case 'posts':
@@ -505,7 +628,7 @@ case 'order':
         </div>
         <div class="card">
           <h2>Customer</h2>
-          <p><b><?= h($o['customer_name']) ?></b> <?= !empty($o['customer_id']) ? '<a class="tagl" href="/admin/?p=customer&id=' . (int)$o['customer_id'] . '">Account →</a>' : '<span class="tagl guest">Guest</span>' ?></p>
+          <p><b><?= h($o['customer_name']) ?></b> <?= !empty($o['customer_id']) ? '<a class="tagl" href="/admin/?p=customer&id=' . (int)$o['customer_id'] . '">Account →</a>' : '<span class="tagl guest">Guest</span>' ?><?= !empty($o['is_simulated']) ? ' <span class="tagl">Simulated</span>' : '' ?></p>
           <p><a href="tel:<?= h($o['phone']) ?>"><?= h($o['phone']) ?></a><?= $o['email'] ? '<br><a href="mailto:' . h($o['email']) . '">' . h($o['email']) . '</a>' : '' ?></p>
           <p class="addr"><?= nl2br(h($o['address'])) ?><?= $o['area'] ? '<br>' . h($o['area']) : '' ?></p>
           <?php if ($o['notes']): ?><p class="muted">Note from customer: <?= nl2br(h($o['notes'])) ?></p><?php endif; ?>
@@ -525,26 +648,8 @@ case 'order':
 
 /* -------------------- SETTINGS -------------------- */
 case 'settings':
-    vh_seed_store();
-    $s = vh_settings();
-    page_open('Shop settings', true, 'settings'); ?>
-    <form method="post" action="/admin/?p=settings" class="card narrow wide-form">
-      <input type="hidden" name="csrf" value="<?= h(vh_csrf()) ?>">
-      <h2>WhatsApp &amp; contact</h2>
-      <label>WhatsApp number <small>country code + number, e.g. 919876543210</small><input name="store_whatsapp" value="<?= h($s['store_whatsapp']) ?>" inputmode="numeric" placeholder="919876543210"></label>
-      <label>WhatsApp greeting <small>pre-filled message when a visitor taps the WhatsApp button</small><input name="whatsapp_message" value="<?= h($s['whatsapp_message']) ?>" maxlength="200"></label>
-      <label>Shop phone <small>optional</small><input name="store_phone" value="<?= h($s['store_phone']) ?>" placeholder="+91 98765 43210"></label>
-      <p class="hint">The floating WhatsApp button on every page, and the “Confirm on WhatsApp” button after an order, use this number.</p>
-      <h2 class="mt">Delivery</h2>
-      <div class="two">
-        <label>Delivery charge (₹) <small>0 = free delivery</small><input type="number" min="0" name="delivery_fee" value="<?= (int)$s['delivery_fee'] ?>"></label>
-        <label>Free delivery over (₹) <small>0 = off</small><input type="number" min="0" name="free_delivery_over" value="<?= (int)$s['free_delivery_over'] ?>"></label>
-      </div>
-      <h2 class="mt">Order alerts</h2>
-      <label>Email me every new order <small>optional — needs working email on the hosting</small><input type="email" name="notify_email" value="<?= h($s['notify_email']) ?>" placeholder="you@example.com"></label>
-      <button class="btn lime" type="submit">Save settings</button>
-    </form>
-    <?php page_close(); break;
+    require __DIR__ . '/lib/views/settings_security.php';
+    break;
 
 /* -------------------- COUPONS -------------------- */
 case 'coupons':
@@ -629,6 +734,7 @@ case 'coupon':
 /* -------------------- CUSTOMERS -------------------- */
 case 'customers':
     vh_seed_store();
+    $canPii = vh_can('customers_pii');
     $rows = $db->query("SELECT c.*, (SELECT COUNT(*) FROM orders o WHERE o.customer_id = c.id AND o.status <> 'cancelled') AS orders,
         (SELECT COALESCE(SUM(total),0) FROM orders o WHERE o.customer_id = c.id AND o.status = 'delivered') AS spent
         FROM customers c ORDER BY c.id DESC LIMIT 1000")->fetchAll();
@@ -639,10 +745,13 @@ case 'customers':
     </div>
     <?php if (!$rows): ?><div class="empty">No customer accounts yet. Customers sign up on the website’s <b>/account</b> page.</div><?php endif; ?>
     <div class="plist">
-      <?php foreach ($rows as $c): ?>
-        <a class="prow" href="/admin/?p=customer&id=<?= (int)$c['id'] ?>" data-search="<?= h(mb_strtolower($c['name'] . ' ' . $c['email'] . ' ' . $c['phone'])) ?>">
+      <?php foreach ($rows as $c):
+        $dispEmail = $canPii ? $c['email'] : preg_replace('/(^.).*(@.*$)/', '$1***$2', (string)$c['email']);
+        $dispPhone = $canPii ? ($c['phone'] ?: '') : ($c['phone'] ? '••••••' . substr((string)$c['phone'], -4) : '');
+      ?>
+        <a class="prow" href="/admin/?p=customer&id=<?= (int)$c['id'] ?>" data-search="<?= h(mb_strtolower($c['name'] . ' ' . ($canPii ? $c['email'] . ' ' . $c['phone'] : ''))) ?>">
           <span class="cu-avatar"><?= h(mb_strtoupper(mb_substr($c['name'], 0, 1))) ?></span>
-          <span class="prow-main"><b><?= h($c['name']) ?></b><small><?= h($c['email']) ?> · <?= h($c['phone'] ?: '') ?> · joined <?= h(substr((string)$c['created_at'], 0, 10)) ?></small></span>
+          <span class="prow-main"><b><?= h($c['name']) ?></b><small><?= h($dispEmail) ?> · <?= h($dispPhone) ?> · joined <?= h(substr((string)$c['created_at'], 0, 10)) ?></small></span>
           <span class="prow-stock"><?= (int)$c['orders'] ?> order<?= $c['orders'] == 1 ? '' : 's' ?> · <?= money((int)$c['spent']) ?></span>
           <span class="state <?= $c['status'] === 'active' ? 'live' : 'original' ?>"><?= $c['status'] === 'active' ? 'Active' : 'Blocked' ?></span>
         </a>
@@ -652,10 +761,17 @@ case 'customers':
 
 case 'customer':
     vh_seed_store();
+    $canPii = vh_can('customers_pii');
     $st = $db->prepare('SELECT * FROM customers WHERE id = ?'); $st->execute([(int)($_GET['id'] ?? 0)]); $c = $st->fetch();
     if (!$c) go('/admin/?p=customers');
     $os = $db->prepare('SELECT * FROM orders WHERE customer_id = ? ORDER BY id DESC'); $os->execute([$c['id']]); $orders = $os->fetchAll();
     $cs = $db->prepare('SELECT * FROM coupons WHERE customer_id = ? ORDER BY id DESC'); $cs->execute([$c['id']]); $coupons = $cs->fetchAll();
+    $sup = [];
+    try {
+        $ms = $db->prepare('SELECT * FROM contact_messages WHERE LOWER(email) = LOWER(?) ORDER BY id DESC LIMIT 20');
+        $ms->execute([$c['email']]);
+        $sup = $ms->fetchAll();
+    } catch (Throwable $e) {}
     $spent = array_sum(array_map(fn($o) => $o['status'] === 'delivered' ? (int)$o['total'] : 0, $orders));
     $digits = preg_replace('/\D+/', '', (string)$c['phone']); if (strlen($digits) === 10) $digits = '91' . $digits;
     page_open($c['name'], true, 'customers'); ?>
@@ -676,7 +792,19 @@ case 'customer':
           </div>
         </div>
         <div class="card">
-          <div class="edit-head" style="margin:0"><h2 style="margin:0">Personal coupons</h2><a class="btn lime" href="/admin/?p=coupon&customer=<?= (int)$c['id'] ?>">+ Create coupon for <?= h(explode(' ', $c['name'])[0]) ?></a></div>
+          <h2>Support Requests (<?= count($sup) ?>)</h2>
+          <?php if (!$sup): ?><p class="muted">No support inquiries from this email.</p><?php endif; ?>
+          <div class="dash-list">
+            <?php foreach ($sup as $sm): ?>
+              <div class="dash-row">
+                <div><b><?= h($sm['subject']) ?></b><small><?= h(mb_substr($sm['message'], 0, 120)) ?> · <?= h($sm['created_at']) ?></small></div>
+                <span class="state <?= $sm['status'] === 'replied' ? 'live' : ($sm['status'] === 'new' ? 'pending' : 'original') ?>"><?= h(ucfirst($sm['status'])) ?></span>
+              </div>
+            <?php endforeach; ?>
+          </div>
+        </div>
+        <div class="card">
+          <div class="edit-head" style="margin:0"><h2 style="margin:0">Personal coupons</h2><?php if (vh_can('coupons')): ?><a class="btn lime" href="/admin/?p=coupon&customer=<?= (int)$c['id'] ?>">+ Create coupon for <?= h(explode(' ', $c['name'])[0]) ?></a><?php endif; ?></div>
           <?php if (!$coupons): ?><p class="muted">None yet — coupons you create for this customer show in their “My coupons”.</p><?php endif; ?>
           <?php foreach ($coupons as $cp): ?>
             <a class="prow" href="/admin/?p=coupon&id=<?= (int)$cp['id'] ?>"><span class="cp-code"><?= h($cp['code']) ?></span><span class="prow-main"><b><?= h(vh_coupon_label($cp)) ?></b><small><?= $cp['active'] ? 'Active' : 'Off' ?><?= $cp['expires_at'] ? ' · until ' . h(substr((string)$cp['expires_at'], 0, 10)) : '' ?></small></span></a>
@@ -686,14 +814,19 @@ case 'customer':
       <div>
         <div class="card">
           <h2>Customer</h2>
-          <p><b><?= h($c['name']) ?></b><br><a href="mailto:<?= h($c['email']) ?>"><?= h($c['email']) ?></a><br><?= h($c['phone']) ?></p>
-          <?php if ($c['address']): ?><p class="addr"><?= nl2br(h($c['address'])) ?><?= $c['area'] ? '<br>' . h($c['area']) : '' ?></p><?php endif; ?>
+          <p><b><?= h($c['name']) ?></b><br>
+            <?= $canPii ? '<a href="mailto:' . h($c['email']) . '">' . h($c['email']) . '</a><br>' . h($c['phone']) : '<em>Email &amp; phone masked for Viewer role</em>' ?>
+          </p>
+          <?php if ($canPii && $c['address']): ?><p class="addr"><?= nl2br(h($c['address'])) ?><?= $c['area'] ? '<br>' . h($c['area']) : '' ?></p><?php endif; ?>
           <p class="muted">Joined <?= h(substr((string)$c['created_at'], 0, 10)) ?><?= $c['last_login_at'] ? ' · last login ' . h(substr((string)$c['last_login_at'], 0, 16)) : '' ?></p>
           <p class="muted">Delivered orders: <b><?= money($spent) ?></b></p>
+          <?php if ($canPii && $digits): ?>
           <div class="row-btns">
-            <?php if ($digits): ?><a class="btn lime" href="https://wa.me/<?= h($digits) ?>" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost" href="tel:<?= h($c['phone']) ?>">Call</a><?php endif; ?>
+            <a class="btn lime" href="https://wa.me/<?= h($digits) ?>" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost" href="tel:<?= h($c['phone']) ?>">Call</a>
           </div>
+          <?php endif; ?>
         </div>
+        <?php if (vh_can('customers')): ?>
         <form method="post" action="/admin/?p=customer" class="card">
           <h2>Account</h2>
           <input type="hidden" name="csrf" value="<?= h(vh_csrf()) ?>"><input type="hidden" name="id" value="<?= (int)$c['id'] ?>">
@@ -705,6 +838,7 @@ case 'customer':
             <button class="btn lime" name="status" value="active">Unblock</button>
           <?php endif; ?>
         </form>
+        <?php endif; ?>
       </div>
     </div>
     <?php page_close(); break;
@@ -766,54 +900,6 @@ case 'account':
     <?php page_close(); break;
 
 default:
-    $m = vh_manifest();
-    $saved = vh_saved();
-    $byPage = [];
-    foreach (vh_fields() as $k => $f) { if (isset($saved[$k]) && !$saved[$k]['is_reset']) $byPage[$f['page']] = ($byPage[$f['page']] ?? 0) + 1; }
-    $msgs = 0; $subs = 0; $newOrders = 0; $openOrders = 0; $sales30 = 0;
-    try { $msgs = (int)$db->query("SELECT COUNT(*) FROM contact_messages WHERE status = 'new'")->fetchColumn(); $subs = (int)$db->query('SELECT COUNT(*) FROM newsletter_subscribers')->fetchColumn(); } catch (Throwable $e) {}
-    try {
-        $newOrders = (int)$db->query("SELECT COUNT(*) FROM orders WHERE status = 'new'")->fetchColumn();
-        $openOrders = (int)$db->query("SELECT COUNT(*) FROM orders WHERE status IN ('new','confirmed','out_for_delivery')")->fetchColumn();
-        $since = vh_is_sqlite() ? "datetime('now','-30 days')" : '(NOW() - INTERVAL 30 DAY)';
-        $sales30 = (int)$db->query("SELECT COALESCE(SUM(total),0) FROM orders WHERE status = 'delivered' AND created_at > $since")->fetchColumn();
-    } catch (Throwable $e) {}
-    page_open('Dashboard', true, 'home'); ?>
-    <div class="stats">
-      <a class="stat dark" href="/admin/?p=orders&status=new"><span>New orders</span><b><?= $newOrders ?></b></a>
-      <a class="stat" href="/admin/?p=orders"><span>Open orders</span><b><?= $openOrders ?></b></a>
-      <div class="stat"><span>Delivered sales · 30 days</span><b><?= money($sales30) ?></b></div>
-    </div>
-    <div class="stats">
-      <a class="stat" href="/admin/?p=messages"><span>New messages</span><b><?= $msgs ?></b></a>
-      <a class="stat" href="/admin/?p=subscribers"><span>Subscribers</span><b><?= $subs ?></b></a>
-      <div class="stat lime"><span>Changes waiting to publish</span><b><?= vh_pending_count() ?></b></div>
-    </div>
-    <h2 class="h2">Your pages</h2>
-    <div class="pages">
-      <?php foreach ($m['pages'] as $p):
-        $n = array_sum(array_map(fn($s) => count($s['fields']), $p['sections'])); ?>
-        <a class="page-card" href="/admin/?p=edit&page=<?= h($p['id']) ?>">
-          <span class="pc-title"><?= h($p['label']) ?></span>
-          <span class="pc-meta"><?= count($p['sections']) ?> sections · <?= $n ?> items</span>
-          <?php if (!empty($byPage[$p['id']])): ?><span class="pc-edited"><?= $byPage[$p['id']] ?> edited</span><?php endif; ?>
-          <span class="pc-go">Edit →</span>
-        </a>
-      <?php endforeach; ?>
-      <a class="page-card global" href="/admin/?p=edit&page=global">
-        <span class="pc-title">Header &amp; footer</span>
-        <span class="pc-meta">Shown on every page</span>
-        <?php if (!empty($byPage['global'])): ?><span class="pc-edited"><?= $byPage['global'] ?> edited</span><?php endif; ?>
-        <span class="pc-go">Edit →</span>
-      </a>
-    </div>
-    <div class="card help">
-      <h2>How it works</h2>
-      <ol>
-        <li>Open a page and change any text, link or image.</li>
-        <li>Click <b>Save changes</b> — your edits are stored safely but not yet visible to visitors.</li>
-        <li>Click <b>Publish</b> (top right) to update the live website. A backup is kept every time.</li>
-      </ol>
-    </div>
-    <?php page_close(); break;
+    require __DIR__ . '/lib/views/dashboard.php';
+    break;
 }

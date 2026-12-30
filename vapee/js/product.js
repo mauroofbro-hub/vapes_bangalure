@@ -8,16 +8,53 @@ document.addEventListener('DOMContentLoaded', () => {
   initProductDetailPage();
 });
 
-function initProductDetailPage() {
+function vhProdEsc(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function vhProdCommercial() {
+  return !(window.VH_SHOP && window.VH_SHOP.commercialEnabled === false);
+}
+
+async function initProductDetailPage() {
+  if (typeof PRODUCTS_DATA === 'undefined' && typeof window.VH_LOAD_CATALOG === 'function') {
+    await window.VH_LOAD_CATALOG();
+  }
   if (typeof PRODUCTS_DATA === 'undefined') {
     console.error('PRODUCTS_DATA not loaded!');
     return;
   }
 
-  // 1. Identify Product from URL (Path or Query)
-  const product = resolveCurrentProduct();
+  let product = resolveCurrentProduct();
+  if (!product && typeof window.VH_LOAD_CATALOG === 'function') {
+    await window.VH_LOAD_CATALOG();
+    product = resolveCurrentProduct();
+  }
   if (!product) {
-    console.warn('Product not found, using default ElfBar Raya D3');
+    document.title = 'Product Not Found | VAPE HOUSE Bangalore';
+    const heroTitle = document.getElementById('hero-product-title');
+    if (heroTitle) heroTitle.textContent = 'Product Not Found';
+    const heroSub = document.getElementById('hero-product-subtitle');
+    if (heroSub) heroSub.textContent = 'The requested catalog item could not be found.';
+    const crumb = document.getElementById('breadcrumb-product-name');
+    if (crumb) crumb.textContent = 'Not Found';
+    const host = document.querySelector('main') || document.body;
+    if (host) {
+      host.innerHTML = `
+        <section class="max-w-3xl mx-auto px-4 py-20 text-center space-y-4">
+          <h2 class="font-display font-black text-2xl sm:text-3xl text-[#0B0D12]">Item Unavailable</h2>
+          <p class="text-gray-600 text-sm">The requested product could not be found in our catalog.</p>
+          <a href="/collections" class="inline-flex items-center gap-2 bg-[#0B0D12] text-[#A3FF12] font-bold text-sm px-6 py-3 rounded-full hover:bg-[#1e2330] transition-colors">
+            Browse Catalog
+          </a>
+        </section>
+      `;
+    }
     return;
   }
 
@@ -76,12 +113,25 @@ function initProductDetailPage() {
     });
   }
 
-  // Write Review Action
+  // Write Review Action (disabled until verified review submission backend exists)
   const btnWriteReview = document.getElementById('btn-write-review');
   if (btnWriteReview) {
-    btnWriteReview.addEventListener('click', () => {
-      showToast('Review submission opened! Thank you for sharing your experience.');
-    });
+    btnWriteReview.hidden = true;
+  }
+
+  // Background catalog sync for live price/stock freshness without flashing default image
+  if (typeof window.VH_LOAD_CATALOG === 'function') {
+    window.VH_LOAD_CATALOG().then((live) => {
+      if (!live) return;
+      const fresh = resolveCurrentProduct();
+      if (!fresh) return;
+      populateProductData(fresh);
+      const curMain = document.getElementById('main-product-img');
+      const targetSrc = fresh.fullImage || (fresh.thumbnails && fresh.thumbnails[0]) || fresh.image;
+      if (curMain && targetSrc && curMain.getAttribute('src') !== targetSrc && currentImageIndex === 0) {
+        curMain.src = targetSrc;
+      }
+    }).catch(() => {});
   }
 
   // Helper: Resolve Product
@@ -101,14 +151,14 @@ function initProductDetailPage() {
       slug = urlParams.get('id') || urlParams.get('slug');
     }
 
-    // Lookup in PRODUCTS_DATA
+    // Lookup in ALL_PRODUCTS_DATA first (includes bundles), fallback PRODUCTS_DATA
+    const catalog = (typeof ALL_PRODUCTS_DATA !== 'undefined' && Array.isArray(ALL_PRODUCTS_DATA)) ? ALL_PRODUCTS_DATA : PRODUCTS_DATA;
     if (slug) {
-      const found = PRODUCTS_DATA.find(p => p.slug === slug || p.id === slug);
-      if (found) return found;
+      return catalog.find(p => p.slug === slug || p.id === slug) || null;
     }
 
-    // Default to ElfBar Raya D3
-    return PRODUCTS_DATA[0];
+    // Default only when no slug was specified (e.g. /product.html)
+    return catalog[0] || null;
   }
 
   // Populate Master Product Details
@@ -153,10 +203,24 @@ function initProductDetailPage() {
     if (priceEl) priceEl.textContent = `₹${item.price.toLocaleString('en-IN')}`;
 
     const origPriceEl = document.getElementById('detail-orig-price');
-    if (origPriceEl) origPriceEl.textContent = `₹${item.originalPrice.toLocaleString('en-IN')}`;
+    if (origPriceEl) {
+      if (item.originalPrice && item.originalPrice > item.price) {
+        origPriceEl.textContent = `₹${item.originalPrice.toLocaleString('en-IN')}`;
+        origPriceEl.style.display = '';
+      } else {
+        origPriceEl.style.display = 'none';
+      }
+    }
 
     const discountTag = document.getElementById('detail-discount-tag');
-    if (discountTag) discountTag.textContent = item.discount;
+    if (discountTag) {
+      if (item.discount && item.originalPrice > item.price) {
+        discountTag.textContent = item.discount;
+        discountTag.style.display = '';
+      } else {
+        discountTag.style.display = 'none';
+      }
+    }
   }
 
   // Gallery and Zoom Engine
@@ -172,25 +236,32 @@ function initProductDetailPage() {
       ? item.thumbnails 
       : [item.image, item.fullImage || item.image];
 
-    // Set initial main image
-    if (mainImg) {
-      mainImg.src = item.fullImage || images[0];
-      mainImg.alt = item.name;
+    // Set initial main image cleanly (hide loader placeholder, reveal actual product image)
+    const loader = document.getElementById('main-image-loader');
+    const actualMainSrc = item.fullImage || images[0] || item.image || '';
+    if (mainImg && actualMainSrc) {
+      mainImg.src = actualMainSrc;
+      mainImg.alt = item.name || 'Product Image';
+      mainImg.hidden = false;
+    }
+    if (loader) {
+      loader.style.display = 'none';
     }
 
     // Populate thumbnails
     if (thumbsContainer) {
       thumbsContainer.innerHTML = '';
-      images.forEach((imgUrl, idx) => {
-        const isPlus2 = (idx === 4);
+      const extraCount = images.length - 5;
+      images.slice(0, 5).forEach((imgUrl, idx) => {
+        const isPlusMore = (idx === 4 && extraCount > 0);
         const thumbBox = document.createElement('div');
         thumbBox.className = `w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 cursor-pointer transition-all p-1 flex items-center justify-center bg-white relative flex-shrink-0 ${
           idx === 0 ? 'border-[#8B00FF] shadow-sm' : 'border-gray-200 hover:border-gray-400'
         }`;
         
         thumbBox.innerHTML = `
-          <img src="${imgUrl}" alt="${item.name} angle ${idx+1}" class="max-h-full max-w-full object-contain">
-          ${isPlus2 ? '<div class="absolute inset-0 bg-[#0B0D12]/75 rounded-xl flex items-center justify-center text-white font-bold text-xs">+2</div>' : ''}
+          <img src="${vhProdEsc(imgUrl)}" alt="${vhProdEsc(item.name)} angle ${idx+1}" class="max-h-full max-w-full object-contain">
+          ${isPlusMore ? `<div class="absolute inset-0 bg-[#0B0D12]/75 rounded-xl flex items-center justify-center text-white font-bold text-xs">+${extraCount}</div>` : ''}
         `;
 
         thumbBox.addEventListener('click', () => {
@@ -302,12 +373,39 @@ function initProductDetailPage() {
     const minusBtn = document.getElementById('qty-minus-btn');
     const plusBtn = document.getElementById('qty-plus-btn');
     const addToCartBtn = document.getElementById('btn-add-to-cart-main');
+    const waBtn = document.getElementById('btn-whatsapp-order-main');
+    const commercialOn = vhProdCommercial();
+
+    if (!commercialOn) {
+      if (minusBtn) minusBtn.disabled = true;
+      if (plusBtn) plusBtn.disabled = true;
+      if (addToCartBtn) {
+        addToCartBtn.disabled = true;
+        addToCartBtn.classList.add('opacity-60', 'cursor-not-allowed');
+        addToCartBtn.innerHTML = '<span>Purchasing Unavailable</span>';
+      }
+      if (waBtn) {
+        waBtn.hidden = true;
+        waBtn.style.display = 'none';
+      }
+      return;
+    }
+
+    const syncWaHref = () => {
+      if (!waBtn) return;
+      const waNum = String((window.VH_SHOP && window.VH_SHOP.whatsapp) || '919876543210').replace(/\D/g, '') || '919876543210';
+      const variantTxt = selectedColor ? `, Variant: ${selectedColor}` : '';
+      const total = Number(item.price || 0) * quantity;
+      waBtn.href = `https://wa.me/${waNum}?text=${encodeURIComponent(`Hi VapeHouse, I would like to order: ${item.name} (Qty: ${quantity}${variantTxt}) - ₹${total.toLocaleString('en-IN')}`)}`;
+    };
+    syncWaHref();
 
     if (minusBtn && qtyDisplay) {
       minusBtn.addEventListener('click', () => {
         if (quantity > 1) {
           quantity--;
           qtyDisplay.textContent = quantity;
+          syncWaHref();
         }
       });
     }
@@ -317,6 +415,7 @@ function initProductDetailPage() {
         if (quantity < 20) {
           quantity++;
           qtyDisplay.textContent = quantity;
+          syncWaHref();
         }
       });
     }
@@ -331,6 +430,7 @@ function initProductDetailPage() {
         addToCart(item, quantity, selectedColor);
       });
     }
+    document.getElementById('color-swatches-container')?.addEventListener('click', () => setTimeout(syncWaHref, 0));
   }
 
   // Tabs Management
@@ -344,12 +444,24 @@ function initProductDetailPage() {
       descText.textContent = item.longDescription;
     }
 
+    const tabBanner = document.getElementById('tab-brand-banner');
+    if (tabBanner) {
+      const bSrc = (item.brand && /elf/i.test(item.brand))
+        ? '/assets/product/tab_elfbar_banner.png'
+        : (item.fullImage || item.image || '');
+      if (bSrc) {
+        tabBanner.src = bSrc;
+        tabBanner.alt = item.name || 'Product Showcase';
+        tabBanner.hidden = false;
+      }
+    }
+
     const bulletsList = document.getElementById('tab-desc-bullets');
     if (bulletsList && item.bulletFeatures) {
       bulletsList.innerHTML = item.bulletFeatures.map(b => `
         <li class="flex items-center gap-2.5">
           <span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0 text-xs font-bold">✓</span>
-          <span>${b}</span>
+          <span>${vhProdEsc(b)}</span>
         </li>
       `).join('');
     }
@@ -368,7 +480,7 @@ function initProductDetailPage() {
             ★
           </div>
           <div>
-            <h4 class="font-bold text-sm text-[#0B0D12]">${f.label}</h4>
+            <h4 class="font-bold text-sm text-[#0B0D12]">${vhProdEsc(f.label)}</h4>
             <p class="text-xs text-gray-500 mt-0.5">Optimized for consistent vapor output and longevity.</p>
           </div>
         </div>
@@ -380,31 +492,42 @@ function initProductDetailPage() {
     if (specsTbody && item.specs) {
       specsTbody.innerHTML = Object.entries(item.specs).map(([key, val]) => `
         <tr class="hover:bg-gray-50/50">
-          <th class="py-3 px-4 font-bold text-gray-700 w-1/3 bg-gray-50/80">${key}</th>
-          <td class="py-3 px-4 text-gray-600 font-medium">${val}</td>
+          <th class="py-3 px-4 font-bold text-gray-700 w-1/3 bg-gray-50/80">${vhProdEsc(key)}</th>
+          <td class="py-3 px-4 text-gray-600 font-medium">${vhProdEsc(val)}</td>
         </tr>
       `).join('');
     }
 
+    // Update Reviews Tab Button Label Dynamically
+    const revTabBtn = document.querySelector('.product-tab-btn[data-tab="reviews"]');
+    const revArr = Array.isArray(item.reviews) ? item.reviews : [];
+    if (revTabBtn) {
+      revTabBtn.textContent = revArr.length > 0 ? `⭐ Reviews (${revArr.length})` : '⭐ Reviews';
+    }
+
     // Populate Tab 4: Reviews
     const reviewsContainer = document.getElementById('tab-reviews-container');
-    if (reviewsContainer && item.reviews) {
-      reviewsContainer.innerHTML = item.reviews.map(rev => `
-        <div class="p-5 rounded-2xl bg-gray-50 border border-gray-100 space-y-2">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="font-black text-sm text-[#0B0D12]">${rev.author}</span>
-              ${rev.verified ? '<span class="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">✓ Verified Buyer</span>' : ''}
+    if (reviewsContainer) {
+      if (revArr.length === 0) {
+        reviewsContainer.innerHTML = '<div class="p-6 rounded-2xl bg-gray-50 border border-gray-100 text-sm text-gray-500 text-center">No verified customer reviews yet for this product.</div>';
+      } else {
+        reviewsContainer.innerHTML = revArr.map(rev => `
+          <div class="p-5 rounded-2xl bg-gray-50 border border-gray-100 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="font-black text-sm text-[#0B0D12]">${vhProdEsc(rev.author)}</span>
+                ${rev.verified ? '<span class="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">✓ Verified Buyer</span>' : ''}
+              </div>
+              <span class="text-xs text-gray-400">${vhProdEsc(rev.date)}</span>
             </div>
-            <span class="text-xs text-gray-400">${rev.date}</span>
+            <div class="flex items-center gap-1 text-amber-400">
+              ${'★'.repeat(Math.max(0, Math.min(5, Number(rev.rating) || 0)))}
+            </div>
+            <h5 class="font-bold text-xs text-[#0B0D12]">${vhProdEsc(rev.title)}</h5>
+            <p class="text-xs text-gray-600 leading-relaxed">${vhProdEsc(rev.text)}</p>
           </div>
-          <div class="flex items-center gap-1 text-amber-400">
-            ${'★'.repeat(rev.rating)}
-          </div>
-          <h5 class="font-bold text-xs text-[#0B0D12]">${rev.title}</h5>
-          <p class="text-xs text-gray-600 leading-relaxed">${rev.text}</p>
-        </div>
-      `).join('');
+        `).join('');
+      }
     }
 
     // Populate Tab 5: Additional Info
@@ -412,8 +535,8 @@ function initProductDetailPage() {
     if (additionalContainer && item.additionalInfo) {
       additionalContainer.innerHTML = Object.entries(item.additionalInfo).map(([title, desc]) => `
         <div class="p-5 rounded-2xl bg-gray-50 border border-gray-100 space-y-1">
-          <h4 class="font-black text-sm text-[#0B0D12]">${title}</h4>
-          <p class="text-xs text-gray-600 leading-relaxed">${desc}</p>
+          <h4 class="font-black text-sm text-[#0B0D12]">${vhProdEsc(title)}</h4>
+          <p class="text-xs text-gray-600 leading-relaxed">${vhProdEsc(desc)}</p>
         </div>
       `).join('');
     }
@@ -457,39 +580,48 @@ function initProductDetailPage() {
       }
     }
 
-    container.innerHTML = related.map(item => `
+    const commercialOn = vhProdCommercial();
+    container.innerHTML = related.map(item => {
+      const showOld = commercialOn && item.originalPrice && item.originalPrice > item.price;
+      const slugEnc = encodeURIComponent(item.slug);
+      return `
       <div class="product-card-hover group bg-white rounded-2xl border border-gray-200/80 p-5 flex flex-col justify-between shadow-sm relative">
         <div class="flex items-center justify-between mb-2">
-          <span class="bg-[#E9FCD4] text-[#2F6803] text-[10px] font-black px-2.5 py-0.5 rounded-full border border-[#A3FF12]/40">${item.discount}</span>
-          <button class="p-1.5 text-gray-400 hover:text-red-500 transition-colors" onclick="toggleWishlist('${item.id}', this)" title="Add to Wishlist">
+          ${commercialOn && item.discount && showOld ? `<span class="bg-[#E9FCD4] text-[#2F6803] text-[10px] font-black px-2.5 py-0.5 rounded-full border border-[#A3FF12]/40">${vhProdEsc(item.discount)}</span>` : '<span></span>'}
+          <button class="p-1.5 text-gray-400 hover:text-red-500 transition-colors" onclick="toggleWishlist('${vhProdEsc(item.id)}', this)" title="Add to Wishlist">
             <svg class="w-4 h-4 fill-none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
           </button>
         </div>
 
-        <a href="/products/${item.slug}" class="block my-2 py-2 flex items-center justify-center">
-          <img src="${item.image}" alt="${item.name}" class="h-32 w-auto object-contain drop-shadow-md group-hover:scale-105 transition-transform">
+        <a href="/products/${slugEnc}" class="my-2 h-36 flex items-center justify-center rounded-xl bg-gray-50/70 p-2">
+          <img src="${vhProdEsc(item.image)}" alt="${vhProdEsc(item.name)}" class="max-h-full max-w-full object-contain drop-shadow-md group-hover:scale-105 transition-transform">
         </a>
 
         <div class="space-y-2 pt-2">
-          <a href="/products/${item.slug}">
-            <h4 class="font-display font-black text-sm text-[#0B0D12] group-hover:text-[#8B00FF] transition-colors leading-snug line-clamp-1">${item.name}</h4>
+          <a href="/products/${slugEnc}">
+            <h4 class="font-display font-black text-sm text-[#0B0D12] group-hover:text-[#8B00FF] transition-colors leading-snug line-clamp-1">${vhProdEsc(item.name)}</h4>
           </a>
           <div class="flex items-center gap-1 text-xs text-gray-500">
             <span class="text-amber-400">★</span>
-            <span class="font-bold text-[#0B0D12]">${item.rating}</span>
-            <span class="text-gray-400">(${item.reviewsCount})</span>
+            <span class="font-bold text-[#0B0D12]">${vhProdEsc(item.rating)}</span>
+            <span class="text-gray-400">(${vhProdEsc(item.reviewsCount)})</span>
           </div>
           <div class="flex items-center gap-2 pt-1">
-            <span class="font-display font-black text-base text-[#0B0D12]">₹${item.price.toLocaleString('en-IN')}</span>
-            <span class="text-xs text-gray-400 line-through">₹${item.originalPrice.toLocaleString('en-IN')}</span>
+            <span class="font-display font-black text-base text-[#0B0D12]">₹${Number(item.price || 0).toLocaleString('en-IN')}</span>
+            ${showOld ? `<span class="text-xs text-gray-400 line-through">₹${Number(item.originalPrice).toLocaleString('en-IN')}</span>` : ''}
           </div>
-          <button onclick="quickAddToCart('${item.id}')" class="w-full bg-[#0B0D12] hover:bg-[#1e2330] text-white py-2 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-all mt-2">
+          ${commercialOn ? `
+          <button onclick="quickAddToCart('${vhProdEsc(item.id)}')" class="w-full bg-[#0B0D12] hover:bg-[#1e2330] text-white py-2 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-all mt-2">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
             <span>Add to Cart</span>
-          </button>
+          </button>` : `
+          <a href="/products/${slugEnc}" class="w-full bg-gray-100 hover:bg-gray-200 text-[#0B0D12] py-2 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-all mt-2">
+            <span>View Specifications →</span>
+          </a>`}
         </div>
       </div>
-    `).join('');
+    `;
+    }).join('');
   }
 
   // Recently Viewed Products Section
@@ -516,13 +648,13 @@ function initProductDetailPage() {
     }
 
     track.innerHTML = recentProducts.slice(0, 6).map(item => `
-      <a href="/products/${item.slug}" class="bg-white rounded-2xl border border-gray-200/80 p-3 flex items-center gap-3 min-w-[200px] hover:border-[#8B00FF]/40 shadow-sm transition-all group flex-shrink-0">
+      <a href="/products/${encodeURIComponent(item.slug)}" class="bg-white rounded-2xl border border-gray-200/80 p-3 flex items-center gap-3 min-w-[200px] hover:border-[#8B00FF]/40 shadow-sm transition-all group flex-shrink-0">
         <div class="w-14 h-14 rounded-xl bg-gray-50 flex items-center justify-center p-1 flex-shrink-0">
-          <img src="${item.image}" alt="${item.name}" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform">
+          <img src="${vhProdEsc(item.image)}" alt="${vhProdEsc(item.name)}" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform">
         </div>
         <div>
-          <h5 class="font-bold text-xs text-[#0B0D12] group-hover:text-[#8B00FF] transition-colors line-clamp-1">${item.name}</h5>
-          <span class="font-black text-xs text-[#0B0D12]">₹${item.price.toLocaleString('en-IN')}</span>
+          <h5 class="font-bold text-xs text-[#0B0D12] group-hover:text-[#8B00FF] transition-colors line-clamp-1">${vhProdEsc(item.name)}</h5>
+          <span class="font-black text-xs text-[#0B0D12]">₹${Number(item.price || 0).toLocaleString('en-IN')}</span>
         </div>
       </a>
     `).join('');

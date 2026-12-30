@@ -47,10 +47,10 @@
     toast(r.ok ? 'Note saved.' : (r.error || 'Failed.'), r.ok ? 'ok' : 'err');
   });
 
-  /* ---------- list search (products) ---------- */
+  /* ---------- list search (products / customers) ---------- */
   $('#list-search')?.addEventListener('input', (e) => {
     const q = e.target.value.trim().toLowerCase();
-    $$('.prow[data-search]').forEach((r) => { r.style.display = !q || r.dataset.search.includes(q) ? '' : 'none'; });
+    $$('[data-search].prow, [data-search].prow-wrap').forEach((r) => { r.style.display = !q || r.dataset.search.includes(q) ? '' : 'none'; });
   });
 
   /* ---------- publish ---------- */
@@ -221,5 +221,299 @@
     const card = sel.closest('.msg');
     const r = await api('message-status', { id: +card.dataset.id, status: sel.value });
     if (r.ok) { card.className = 'msg ' + sel.value; toast('Updated.'); } else toast(r.error || 'Failed.', 'err');
+  }));
+
+  /* ---------- collapsible sidebar groups ---------- */
+  try {
+    const savedGroups = JSON.parse(localStorage.getItem('vh_admin_nav_groups') || '{}');
+    $$('.nav-group').forEach((g) => {
+      const k = g.dataset.group;
+      const hasActive = g.querySelector('a.on') !== null;
+      if (!hasActive && savedGroups[k] === true) g.classList.add('collapsed');
+      g.querySelector('.nav-group-btn')?.addEventListener('click', () => {
+        g.classList.toggle('collapsed');
+        savedGroups[k] = g.classList.contains('collapsed');
+        localStorage.setItem('vh_admin_nav_groups', JSON.stringify(savedGroups));
+      });
+    });
+  } catch (e) {}
+
+  /* ---------- reusable Confirm & Media Picker modals ---------- */
+  function vhConfirm(title, msg) {
+    return new Promise((resolve) => {
+      const m = $('#vh-confirm-modal');
+      if (!m) { resolve(window.confirm(msg)); return; }
+      $('#vh-confirm-title').textContent = title || 'Confirm';
+      $('#vh-confirm-msg').textContent = msg || '';
+      m.hidden = false;
+      const done = (v) => { m.hidden = true; resolve(v); };
+      $('#vh-confirm-yes').onclick = () => done(true);
+      $('#vh-confirm-no').onclick = () => done(false);
+    });
+  }
+
+  let mediaCache = null;
+  async function vhPickMedia(onSelect) {
+    const modal = $('#vh-media-modal');
+    const grid = $('#vh-media-picker-grid');
+    if (!modal || !grid) return;
+    modal.hidden = false;
+    if (!mediaCache) {
+      grid.innerHTML = '<p class="muted">Loading media…</p>';
+      const r = await api('media-list', {});
+      mediaCache = r.ok ? (r.items || []) : [];
+    }
+    const render = (q = '') => {
+      const ql = q.trim().toLowerCase();
+      const list = mediaCache.filter((it) => !ql || (it.filename + ' ' + it.path + ' ' + (it.alt_text || '')).toLowerCase().includes(ql));
+      grid.innerHTML = list.slice(0, 120).map((it) =>
+        `<button type="button" class="picker-item" data-path="${it.path}" data-alt="${(it.alt_text || '').replace(/"/g, '&quot;')}">
+          <img src="${it.path}" alt="" loading="lazy">
+          <span>${it.filename}</span>
+        </button>`
+      ).join('') || '<p class="muted">No matching images.</p>';
+      $$('.picker-item', grid).forEach((btn) => btn.addEventListener('click', () => {
+        modal.hidden = true;
+        onSelect(btn.dataset.path, btn.dataset.alt || '');
+      }));
+    };
+    render($('#vh-media-filter')?.value || '');
+    $('#vh-media-filter').oninput = (e) => render(e.target.value);
+    $('#vh-media-close').onclick = () => (modal.hidden = true);
+  }
+  window.VH.confirm = vhConfirm;
+  window.VH.pickMedia = vhPickMedia;
+
+  $$('.js-pick-media').forEach((btn) => btn.addEventListener('click', () => {
+    const target = $(btn.dataset.target);
+    if (target) vhPickMedia((url) => { target.value = url; target.dispatchEvent(new Event('input')); });
+  }));
+
+  $$('.js-field-media').forEach((btn) => btn.addEventListener('click', () => {
+    const f = btn.closest('.field');
+    vhPickMedia((url, alt) => {
+      $('.img-src', f).value = url;
+      $('.img-prev img', f).src = url;
+      if (alt && !$('.img-alt', f).value) $('.img-alt', f).value = alt;
+      markDirty(f);
+      toast('Image selected — click Save changes to keep it.');
+    });
+  }));
+
+  $('#btn-save-sections')?.addEventListener('click', async () => {
+    const card = $('#page-sections-card');
+    const sections = {};
+    $$('.js-sec-vis', card).forEach((cb) => {
+      sections[cb.dataset.key] = { visible: cb.checked, sort_order: +cb.dataset.order || 0 };
+    });
+    const r = await api('page-sections-save', { page_id: card.dataset.page, sections });
+    toast(r.ok ? 'Section visibility saved.' : (r.error || 'Failed.'), r.ok ? 'ok' : 'err');
+  });
+
+  /* ---------- products bulk, restore & purge ---------- */
+  const bulkBar = $('#bulk-bar');
+  const bulkChks = $$('.bulk-item');
+  const syncBulk = () => {
+    const n = bulkChks.filter((c) => c.checked).length;
+    if (bulkBar) bulkBar.hidden = n === 0;
+    if ($('#bulk-count')) $('#bulk-count').textContent = n + ' selected';
+  };
+  bulkChks.forEach((c) => c.addEventListener('change', syncBulk));
+  $('#bulk-all')?.addEventListener('change', (e) => {
+    bulkChks.forEach((c) => { if (c.closest('.prow-wrap').style.display !== 'none') c.checked = e.target.checked; });
+    syncBulk();
+  });
+  $('#bulk-apply')?.addEventListener('click', async () => {
+    const op = $('#bulk-op')?.value;
+    const ids = bulkChks.filter((c) => c.checked).map((c) => c.value);
+    if (!op || !ids.length) { toast('Choose an action.', 'err'); return; }
+    if (op === 'archive' && !(await vhConfirm('Archive Products', `Archive ${ids.length} selected product(s)?`))) return;
+    const r = await api('product-bulk', { ids, op });
+    if (r.ok) { toast(`Updated ${r.count} product(s).`); setTimeout(() => location.reload(), 600); }
+    else toast(r.error || 'Bulk update failed.', 'err');
+  });
+  $$('.js-prod-restore').forEach((b) => b.addEventListener('click', async () => {
+    const r = await api('product-restore', { id: b.dataset.id });
+    if (r.ok) { toast('Product restored as Hidden (draft).'); setTimeout(() => location.reload(), 500); }
+    else toast(r.error || 'Restore failed.', 'err');
+  }));
+  $$('.js-prod-purge').forEach((b) => b.addEventListener('click', async () => {
+    if (!(await vhConfirm('Delete Permanently', `Permanently delete "${b.dataset.name}"? This cannot be undone.`))) return;
+    const r = await api('product-purge', { id: b.dataset.id });
+    if (r.ok) { toast('Product permanently deleted.'); setTimeout(() => location.reload(), 500); }
+    else toast(r.error || 'Delete failed.', 'err');
+  }));
+
+  /* ---------- Categories, Brands, FAQs ---------- */
+  window.VHAdminTaxonomy = {
+    editCat(c) {
+      $('#cat-orig').value = c.slug; $('#cat-name').value = c.name; $('#cat-slug').value = c.slug;
+      $('#cat-desc').value = c.description || ''; $('#cat-img').value = c.image || '';
+      $('#cat-sort').value = c.sort_order || 0; $('#cat-active').checked = !!+c.active;
+      $('#cat-del').hidden = false; $('#cat-form-title').textContent = 'Edit Category · ' + c.name;
+    },
+    editBrand(b) {
+      $('#brand-orig').value = b.slug; $('#brand-name').value = b.name; $('#brand-slug').value = b.slug;
+      $('#brand-desc').value = b.description || ''; $('#brand-img').value = b.image || '';
+      $('#brand-sort').value = b.sort_order || 0; $('#brand-active').checked = !!+b.active;
+      $('#brand-del').hidden = false; $('#brand-form-title').textContent = 'Edit Brand · ' + b.name;
+    },
+    editFaq(f) {
+      $('#faq-id').value = f.id; $('#faq-q').value = f.question; $('#faq-a').value = f.answer;
+      $('#faq-cat').value = f.category || 'General'; $('#faq-sort').value = f.sort_order || 0;
+      $('#faq-active').checked = !!+f.active; $('#faq-del').hidden = false;
+      $('#faq-form-title').textContent = 'Edit FAQ #' + f.id;
+    },
+  };
+  $('#cat-reset')?.addEventListener('click', () => { $('#cat-form').reset(); $('#cat-orig').value = ''; $('#cat-del').hidden = true; $('#cat-form-title').textContent = 'Add / Edit Category'; });
+  $('#cat-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const r = await api('category-save', {
+      originalSlug: fd.get('originalSlug'), name: fd.get('name'), slug: fd.get('slug'),
+      description: fd.get('description'), image: fd.get('image'), sort_order: +fd.get('sort_order') || 0, active: $('#cat-active').checked
+    });
+    if (r.ok) { toast('Category saved.'); setTimeout(() => location.reload(), 500); } else toast(r.error || 'Failed.', 'err');
+  });
+  $('#cat-del')?.addEventListener('click', async () => {
+    if (!(await vhConfirm('Delete Category', 'Delete this category?'))) return;
+    const r = await api('category-delete', { slug: $('#cat-orig').value });
+    if (r.ok) { toast('Category deleted.'); setTimeout(() => location.reload(), 500); } else toast(r.error || 'Delete blocked.', 'err');
+  });
+
+  $('#brand-reset')?.addEventListener('click', () => { $('#brand-form').reset(); $('#brand-orig').value = ''; $('#brand-del').hidden = true; $('#brand-form-title').textContent = 'Add / Edit Brand'; });
+  $('#brand-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const r = await api('brand-save', {
+      originalSlug: fd.get('originalSlug'), name: fd.get('name'), slug: fd.get('slug'),
+      description: fd.get('description'), image: fd.get('image'), sort_order: +fd.get('sort_order') || 0, active: $('#brand-active').checked
+    });
+    if (r.ok) { toast('Brand saved.'); setTimeout(() => location.reload(), 500); } else toast(r.error || 'Failed.', 'err');
+  });
+  $('#brand-del')?.addEventListener('click', async () => {
+    if (!(await vhConfirm('Delete Brand', 'Delete this brand?'))) return;
+    const r = await api('brand-delete', { slug: $('#brand-orig').value });
+    if (r.ok) { toast('Brand deleted.'); setTimeout(() => location.reload(), 500); } else toast(r.error || 'Delete blocked.', 'err');
+  });
+
+  $('#faq-reset')?.addEventListener('click', () => { $('#faq-form').reset(); $('#faq-id').value = 0; $('#faq-del').hidden = true; $('#faq-form-title').textContent = 'Add / Edit FAQ'; });
+  $('#faq-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const r = await api('faq-save', {
+      id: +fd.get('id') || 0, question: fd.get('question'), answer: fd.get('answer'),
+      category: fd.get('category'), sort_order: +fd.get('sort_order') || 0, active: $('#faq-active').checked
+    });
+    if (r.ok) { toast('FAQ saved.'); setTimeout(() => location.reload(), 500); } else toast(r.error || 'Failed.', 'err');
+  });
+  $('#faq-del')?.addEventListener('click', async () => {
+    if (!(await vhConfirm('Delete FAQ', 'Delete this FAQ item?'))) return;
+    const r = await api('faq-delete', { id: +$('#faq-id').value });
+    if (r.ok) { toast('FAQ deleted.'); setTimeout(() => location.reload(), 500); } else toast(r.error || 'Failed.', 'err');
+  });
+
+  /* ---------- Deals CMS ---------- */
+  $('#deals-cms-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const body = {
+      heroBadge: f.heroBadge.value, heroTitle: f.heroTitle.value, heroSubtitle: f.heroSubtitle.value,
+      heroImage: f.heroImage.value, columnsDesktop: +f.columnsDesktop.value, countdownHours: +f.countdownHours.value,
+      maxDiscountCap: +f.maxDiscountCap.value, complianceNoticeText: f.complianceNoticeText.value,
+      showBenefits: f.showBenefits.checked, showFlashDeals: f.showFlashDeals.checked,
+      showBundles: f.showBundles.checked, showMoreOffers: f.showMoreOffers.checked,
+      showNewsletter: f.showNewsletter.checked, showCountdown: f.showCountdown.checked,
+      complianceNoticeEnabled: f.complianceNoticeEnabled.checked,
+    };
+    const r = await api('deals-cms-save', body);
+    toast(r.ok ? 'Offers & Deals CMS saved & synced live.' : (r.error || 'Failed.'), r.ok ? 'ok' : 'err');
+  });
+
+  /* ---------- Media Library ---------- */
+  $('#media-search')?.addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    $$('#media-grid .media-card').forEach((c) => { c.style.display = !q || c.dataset.search.includes(q) ? '' : 'none'; });
+  });
+  $('#media-upload-input')?.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const fd = new FormData(); fd.append('file', file);
+    const r = await api('upload', fd, true);
+    if (r.ok) { toast('Uploaded to Media Library.'); setTimeout(() => location.reload(), 500); }
+    else toast(r.error || 'Upload failed.', 'err');
+  });
+  $$('.js-media-alt').forEach((inp) => inp.addEventListener('change', async () => {
+    const r = await api('media-alt', { path: inp.dataset.path, alt_text: inp.value });
+    toast(r.ok ? 'Alt text updated.' : (r.error || 'Failed.'), r.ok ? 'ok' : 'err');
+  }));
+  $$('.js-copy-url').forEach((b) => b.addEventListener('click', () => {
+    navigator.clipboard?.writeText(b.dataset.url).catch(() => {});
+    toast('Copied: ' + b.dataset.url);
+  }));
+  $$('.js-media-del').forEach((b) => b.addEventListener('click', async () => {
+    if (!(await vhConfirm('Delete Image', 'Delete this unused image from disk?'))) return;
+    const r = await api('media-delete', { path: b.dataset.path });
+    if (r.ok) { b.closest('.media-card').remove(); toast('Image deleted.'); }
+    else toast(r.error || 'Cannot delete image.', 'err');
+  }));
+
+  /* ---------- SEO ---------- */
+  $('#seo-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const r = await api('seo-save', Object.fromEntries(fd));
+    if (r.ok) { toast('SEO metadata saved. Click Publish to write into HTML.'); setPending(r.pending || 0); }
+    else toast(r.error || 'Failed.', 'err');
+  });
+  $('#btn-save-robots')?.addEventListener('click', async () => {
+    const r = await api('seo-generate-robots', { content: $('#robots-txt').value });
+    toast(r.ok ? 'robots.txt saved.' : (r.error || 'Failed.'), r.ok ? 'ok' : 'err');
+  });
+  $('#btn-gen-sitemap')?.addEventListener('click', async () => {
+    const r = await api('seo-generate-sitemap', {});
+    if (r.ok) { $('#sitemap-status').textContent = `Generated sitemap.xml with ${r.count} URLs.`; toast(`sitemap.xml generated (${r.count} URLs).`); }
+    else toast(r.error || 'Failed.', 'err');
+  });
+  $('#btn-scan-links')?.addEventListener('click', async () => {
+    const box = $('#broken-links-box');
+    box.innerHTML = '<p class="muted">Scanning pages…</p>';
+    const r = await api('seo-scan-links', {});
+    if (!r.ok) { box.innerHTML = ''; toast(r.error || 'Scan failed.', 'err'); return; }
+    box.innerHTML = r.broken.length
+      ? r.broken.map((b) => `<div class="dash-row"><div><b>${b.page}</b><small>${b.url}</small></div><span class="health-badge err">Broken</span></div>`).join('')
+      : '<span class="health-badge ok">0 broken internal links found</span>';
+  });
+
+  /* ---------- Admin Users & DB Backups ---------- */
+  window.VHAdminSecurity = {
+    editUser(u) {
+      $('#au-id').value = u.id; $('#au-name').value = u.username; $('#au-email').value = u.email || '';
+      $('#au-role').value = u.role || 'editor'; $('#au-status').value = u.status || 'active';
+      $('#au-pw').value = ''; $('#au-del').hidden = false; $('#user-form-title').textContent = 'Edit Admin · ' + u.username;
+    },
+  };
+  $('#au-reset')?.addEventListener('click', () => { $('#admin-user-form').reset(); $('#au-id').value = 0; $('#au-del').hidden = true; $('#user-form-title').textContent = 'Add / Edit Admin User'; });
+  $('#admin-user-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const r = await api('user-save', Object.fromEntries(fd));
+    if (r.ok) { toast('Admin user saved.'); setTimeout(() => location.reload(), 500); } else toast(r.error || 'Failed.', 'err');
+  });
+  $('#au-del')?.addEventListener('click', async () => {
+    if (!(await vhConfirm('Delete Admin User', 'Delete this admin user account?'))) return;
+    const r = await api('user-delete', { id: +$('#au-id').value });
+    if (r.ok) { toast('Admin user deleted.'); setTimeout(() => location.reload(), 500); } else toast(r.error || 'Failed.', 'err');
+  });
+  $('#btn-db-backup')?.addEventListener('click', async () => {
+    const r = await api('db-backup', {});
+    if (r.ok) { toast(`Snapshot created: ${r.file}`); setTimeout(() => location.reload(), 600); }
+    else toast(r.error || 'Backup failed.', 'err');
+  });
+  $$('.js-db-restore').forEach((b) => b.addEventListener('click', async () => {
+    if (!(await vhConfirm('Restore Database', `Restore database snapshot "${b.dataset.file}"? Current changes since that snapshot will be overwritten.`))) return;
+    const r = await api('db-restore', { file: b.dataset.file });
+    if (r.ok) { toast('Database restored.'); setTimeout(() => location.reload(), 700); }
+    else toast(r.error || 'Restore failed.', 'err');
   }));
 })();

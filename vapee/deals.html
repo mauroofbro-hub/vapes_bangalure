@@ -73,30 +73,13 @@
         </div>
       </div>
 
-      <!-- Right location selector -->
-      <div class="relative">
-        <button id="city-selector-trigger" class="flex items-center gap-1.5 text-xs font-semibold hover:text-[#A3FF12] transition-colors">
-          <svg class="w-3.5 h-3.5 text-white/70" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-          </svg>
-          <span id="city-current-name">Bangalore</span>
-          <svg class="w-3.5 h-3.5 text-white/60 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-          </svg>
-        </button>
-
-        <!-- City Dropdown Menu -->
-        <div id="city-selector-menu" class="hidden absolute right-0 mt-2 w-40 bg-[#121620] border border-white/10 rounded-lg shadow-2xl py-1 text-xs z-50">
-          <button data-city="Bangalore" class="w-full text-left px-3 py-1.5 hover:bg-[#A3FF12]/10 hover:text-[#A3FF12] transition-colors flex items-center justify-between">
-            <span data-cms="global.topbar.span-bangalore">Bangalore</span>
-            <span class="text-[10px] text-[#A3FF12] font-bold" data-cms="global.topbar.span-25m-fast">25m Fast</span>
-          </button>
-          <button data-city="Mumbai" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-mumbai">Mumbai</button>
-          <button data-city="Delhi NCR" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-delhi-ncr">Delhi NCR</button>
-          <button data-city="Hyderabad" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-hyderabad">Hyderabad</button>
-          <button data-city="Chennai" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-chennai">Chennai</button>
-        </div>
-      </div>
+      <!-- Right Header Email -->
+      <a id="header-email-link" href="mailto:infovapes@gmail.com" class="flex items-center gap-1.5 text-xs font-semibold text-white/85 hover:text-[#A3FF12] transition-colors whitespace-nowrap" data-cms-href="global.topbar.email.href">
+        <svg class="w-3.5 h-3.5 text-[#A3FF12] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+        <span id="header-email-text" data-cms="global.topbar.email">infovapes@gmail.com</span>
+      </a>
 
     </div>
   </div>
@@ -221,7 +204,7 @@
 
           <!-- CTA Shop Offers Button -->
           <div class="pt-2">
-            <a href="#flash-deals-section" class="inline-flex items-center gap-2.5 bg-[#A3FF12] hover:bg-[#8ee600] text-[#0B0D12] px-8 py-3.5 rounded-full font-black text-sm tracking-wide shadow-xl shadow-[#A3FF12]/30 hover:scale-105 active:scale-95 transition-all group cursor-pointer">
+            <a href="/deals#flash-deals-section" id="btn-hero-shop-offers" class="inline-flex items-center gap-2.5 bg-[#A3FF12] hover:bg-[#8ee600] text-[#0B0D12] px-8 py-3.5 rounded-full font-black text-sm tracking-wide shadow-xl shadow-[#A3FF12]/30 hover:scale-105 active:scale-95 transition-all group cursor-pointer">
               <span data-cms="deals.s1.5">Shop Offers</span>
               <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
@@ -311,13 +294,15 @@
   </section>
 
   <!-- =========================================================================
-       5. FLASH DEALS SECTION (Wide Dark Panel with Live Countdown)
+       5. FLASH DEALS SECTION (Wide Dark Panel with Integrated Compliance & Countdown)
        ========================================================================= -->
-  <section id="flash-deals-section" class="w-full max-w-[1600px] mx-auto px-4 sm:px-8 pt-10 pb-6">
+  <section id="flash-deals-section" style="scroll-margin-top: 96px;" class="w-full max-w-[1600px] mx-auto px-4 sm:px-8 pt-10 pb-8">
     <div class="bg-[#181126] rounded-3xl border border-white/10 p-6 sm:p-8 lg:p-10 shadow-2xl relative overflow-hidden text-white">
       
       <!-- Ambient Purple & Lime Glow Behind Cards -->
       <div class="absolute -top-20 -left-20 w-80 h-80 bg-[#8B00FF]/20 rounded-full blur-[90px] pointer-events-none"></div>
+
+      <div id="deals-compliance-slot" class="relative z-10"></div>
 
       <div class="relative z-10 flex flex-col lg:flex-row gap-8 lg:gap-10 items-stretch">
         
@@ -340,8 +325,8 @@
           </div>
 
           <!-- Dynamic Countdown Clock -->
-          <div class="space-y-2 pt-4">
-            <span class="text-xs uppercase font-extrabold tracking-wider text-gray-400" data-cms="deals.flash-deals-section.4">Ends in</span>
+          <div class="space-y-2 pt-2">
+            <span id="countdown-status-label" class="text-xs uppercase font-extrabold tracking-wider text-gray-400" data-cms="deals.flash-deals-section.4">Ends in</span>
             <div class="flex items-center gap-2.5 sm:gap-3 text-center">
               
               <!-- Hours Box -->
@@ -363,11 +348,12 @@
               </div>
 
             </div>
+            <p id="countdown-subnote" class="text-[11px] text-gray-400 pt-1">Limited-time featured deals.</p>
           </div>
         </div>
 
-        <!-- Right: 4 Product Cards Grid (Clean White Cards) -->
-        <div id="flash-deals-grid" class="flex-1 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+        <!-- Right: 4 Product Cards Grid (Clean White Equal-Height Cards) -->
+        <div id="flash-deals-grid" class="flex-1 vh-deal-flash-grid">
           <!-- Dynamically populated via deals.js -->
         </div>
 
@@ -376,9 +362,9 @@
   </section>
 
   <!-- =========================================================================
-       6. BUNDLE DEALS SECTION (Combo Packs - Exact Match to Reference)
+       6. BUNDLE DEALS SECTION (DB-Synced Combo Packs)
        ========================================================================= -->
-  <section class="w-full max-w-[1600px] mx-auto px-4 sm:px-8 py-12 sm:py-16">
+  <section class="w-full max-w-[1600px] mx-auto px-4 sm:px-8 py-10 sm:py-14">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
       
       <!-- Left Column: Copy & View All Button -->
@@ -390,8 +376,8 @@
           More value. More savings. Exclusive combo offers only at VapeHouse.
         </p>
         <div class="pt-2">
-          <a href="/collections?category=disposable" class="inline-flex items-center gap-2 border border-gray-900 hover:border-gray-900 bg-white hover:bg-gray-900 hover:text-white text-xs font-bold px-6 py-3 rounded-full text-gray-900 shadow-sm transition-all" data-cms-href="deals.s4.4.href">
-            <span data-cms="deals.s4.5">View All Bundles</span>
+          <a href="/collections" class="inline-flex items-center gap-2 border border-gray-900 hover:border-gray-900 bg-white hover:bg-gray-900 hover:text-white text-xs font-bold px-6 py-3 rounded-full text-gray-900 shadow-sm transition-all" data-cms-href="deals.s4.4.href">
+            <span data-cms="deals.s4.5">Explore All Collections</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
             </svg>
@@ -399,135 +385,36 @@
         </div>
       </div>
 
-      <!-- Right Column: 2 Horizontal Combo Cards -->
-      <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
-        
-        <!-- Bundle Card 1: ElfBar Combo Pack -->
-        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-100 shadow-sm hover:shadow-md transition-all relative overflow-hidden flex flex-col justify-between group">
-          <!-- Top Badge: Save ₹800 in Lime -->
-          <div class="flex items-center justify-between mb-2">
-            <span class="bg-[#A3FF12] text-black text-[11px] font-black uppercase px-3 py-1 rounded-full tracking-wider" data-cms="deals.s4.6">
-              Save ₹800
-            </span>
-            <button class="btn-card-wishlist p-1.5 text-gray-400 hover:text-red-500 transition-colors" data-id="elfbar-combo" title="Add to Wishlist">
-              <svg class="w-4 h-4 fill-none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-              </svg>
-            </button>
-          </div>
-
-          <!-- Product Combo Graphic & Info Row -->
-          <div class="flex items-center gap-5 my-2">
-            <div class="w-28 sm:w-32 h-28 sm:h-32 flex items-center justify-center p-1 flex-shrink-0 group-hover:scale-105 transition-transform">
-              <img src="/assets/deals/bundle_elfbar.png" alt="ElfBar Combo Pack" class="w-full h-full object-contain" data-cms="deals.s4.7" />
-            </div>
-
-            <div class="space-y-1.5 flex-1">
-              <h3 class="font-display font-black text-base sm:text-lg text-[#0B0D12] group-hover:text-[#8B00FF] transition-colors leading-tight" data-cms="deals.s4.8">
-                ElfBar Combo Pack
-              </h3>
-              <p class="text-xs text-gray-500 font-semibold" data-cms="deals.s4.9">1 Device + 2 Pods</p>
-              
-              <!-- Pricing -->
-              <div class="flex items-center gap-2 pt-1">
-                <span class="font-display font-black text-lg text-[#0B0D12]">₹4,700</span>
-                <span class="text-xs text-gray-400 line-through">₹5,500</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Add to Cart Purple Button -->
-          <div class="pt-3">
-            <button class="btn-add-bundle w-full bg-[#7E22CE] hover:bg-[#6b21a8] text-white py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95" data-id="bundle-elfbar-combo-pack" data-name="ElfBar Combo Pack" data-price="4700">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-              <span data-cms="deals.s4.10">Add to Cart</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Bundle Card 2: Caliburn Value Pack -->
-        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-100 shadow-sm hover:shadow-md transition-all relative overflow-hidden flex flex-col justify-between group">
-          <!-- Top Badge: Save ₹1,000 in Lime -->
-          <div class="flex items-center justify-between mb-2">
-            <span class="bg-[#A3FF12] text-black text-[11px] font-black uppercase px-3 py-1 rounded-full tracking-wider" data-cms="deals.s4.11">
-              Save ₹1,000
-            </span>
-            <button class="btn-card-wishlist p-1.5 text-gray-400 hover:text-red-500 transition-colors" data-id="caliburn-bundle" title="Add to Wishlist">
-              <svg class="w-4 h-4 fill-none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-              </svg>
-            </button>
-          </div>
-
-          <!-- Product Combo Graphic & Info Row -->
-          <div class="flex items-center gap-5 my-2">
-            <div class="w-28 sm:w-32 h-28 sm:h-32 flex items-center justify-center p-1 flex-shrink-0 group-hover:scale-105 transition-transform">
-              <img src="/assets/deals/bundle_caliburn.png" alt="Caliburn Value Pack" class="w-full h-full object-contain" data-cms="deals.s4.12" />
-            </div>
-
-            <div class="space-y-1.5 flex-1">
-              <h3 class="font-display font-black text-base sm:text-lg text-[#0B0D12] group-hover:text-[#8B00FF] transition-colors leading-tight" data-cms="deals.s4.13">
-                Caliburn Value Pack
-              </h3>
-              <p class="text-xs text-gray-500 font-semibold" data-cms="deals.s4.14">1 Device + 2 Pods</p>
-              
-              <!-- Pricing -->
-              <div class="flex items-center gap-2 pt-1">
-                <span class="font-display font-black text-lg text-[#0B0D12]">₹4,500</span>
-                <span class="text-xs text-gray-400 line-through">₹5,500</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Add to Cart Purple Button -->
-          <div class="pt-3">
-            <button class="btn-add-bundle w-full bg-[#7E22CE] hover:bg-[#6b21a8] text-white py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95" data-id="bundle-caliburn-value-pack" data-name="Caliburn Value Pack" data-price="4500">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-              <span data-cms="deals.s4.15">Add to Cart</span>
-            </button>
-          </div>
-        </div>
-
+      <!-- Right Column: Dynamic Combo Cards from Single DB Source -->
+      <div id="bundle-deals-grid" class="lg:col-span-8 vh-deal-bundle-grid">
+        <!-- Dynamically populated from database via deals.js -->
       </div>
 
     </div>
   </section>
 
   <!-- =========================================================================
-       7. "MORE OFFERS FOR YOU" SECTION (With Interactive Discount Filters)
+       7. "MORE OFFERS FOR YOU" SECTION (Catalog Highlights & Category/Discount Filter)
        ========================================================================= -->
-  <section class="w-full max-w-[1600px] mx-auto px-4 sm:px-8 py-10 sm:py-14">
+  <section class="w-full max-w-[1600px] mx-auto px-4 sm:px-8 py-8 sm:py-12">
     <!-- Header Row: Title & Filter Tabs -->
-    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-8">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6">
       <div>
         <h2 class="font-display font-black text-3xl sm:text-4xl text-[#0B0D12] tracking-tight">
           <span data-cms="deals.s5.1">More Offers</span> <span class="text-[#8B00FF]" data-cms="deals.s5.2">for You</span>
         </h2>
       </div>
 
-      <!-- Filter Tabs Strip -->
-      <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
-        <button class="deal-filter-btn active px-5 py-2 rounded-full border border-[#181126] bg-[#181126] text-white transition-all shadow-sm" data-filter="all" data-cms="deals.s5.3">
-          All Deals
-        </button>
-        <button class="deal-filter-btn bg-transparent hover:bg-gray-100 text-gray-700 px-4 py-2 rounded-full border border-gray-300 transition-all shadow-sm" data-filter="up-to-10" data-cms="deals.s5.4">
-          Up to 10%
-        </button>
-        <button class="deal-filter-btn bg-transparent hover:bg-gray-100 text-gray-700 px-4 py-2 rounded-full border border-gray-300 transition-all shadow-sm" data-filter="10-20">
-          10 – 20%
-        </button>
-        <button class="deal-filter-btn bg-transparent hover:bg-gray-100 text-gray-700 px-4 py-2 rounded-full border border-gray-300 transition-all shadow-sm" data-filter="above-20" data-cms="deals.s5.5">
-          Above 20%
+      <!-- Filter Tabs Strip (hydrated cleanly per compliance state by deals.js) -->
+      <div id="deals-filter-tabs" class="flex flex-wrap items-center gap-2 text-xs font-bold">
+        <button class="deal-filter-btn active px-5 py-2 rounded-full border border-[#181126] bg-[#181126] text-white transition-all shadow-sm" data-filter="all">
+          All Highlights
         </button>
       </div>
     </div>
 
-    <!-- Product Cards Grid (4 Cards with Full Width Add to Cart) -->
-    <div id="more-offers-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 sm:gap-6">
+    <!-- Product Cards Grid (Consistent Equal-Height Cards) -->
+    <div id="more-offers-grid" class="vh-deal-more-grid">
       <!-- Dynamically populated via deals.js -->
     </div>
   </section>

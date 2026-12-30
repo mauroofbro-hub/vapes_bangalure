@@ -2,31 +2,28 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Redirecting...</title>
-  <script>
-    // GitHub Pages SPA router redirect
-    (function() {
-      var path = window.location.pathname;
-      var repo = '/vapes';
-      
-      // If deployed under repo subpath, strip repo
-      if (path.indexOf(repo) === 0) {
-        path = path.slice(repo.length);
-      }
-      
-      if (path.indexOf('/collections') === 0) {
-        var query = window.location.search;
-        window.location.replace((window.location.pathname.indexOf(repo) === 0 ? repo : '') + '/collections.html' + query);
-      } else if (path.indexOf('/products/') === 0 || path.indexOf('/product/') === 0) {
-        var slug = path.split('/').filter(Boolean).pop();
-        window.location.replace((window.location.pathname.indexOf(repo) === 0 ? repo : '') + '/product.html?slug=' + encodeURIComponent(slug));
-      } else {
-        window.location.replace((window.location.pathname.indexOf(repo) === 0 ? repo : '') + '/index.html');
-      }
-    })();
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 Page Not Found | VAPE HOUSE</title>
+  <link rel="stylesheet" href="/css/tailwind.min.css">
+  <link rel="stylesheet" href="/css/styles.css">
 </head>
-<body style="background:#0B0D12;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;">
-  <p>Redirecting to Vape House...</p>
+<body class="bg-[#0B0D12] text-white min-h-screen flex items-center justify-center px-4">
+  <main class="max-w-lg w-full text-center space-y-6 bg-[#121620] border border-white/10 rounded-3xl p-8 sm:p-10 shadow-2xl">
+    <div class="inline-flex items-center px-3 py-1 rounded-full bg-[#A3FF12]/15 border border-[#A3FF12]/30 text-[#A3FF12] text-xs font-black tracking-widest uppercase">
+      Error 404
+    </div>
+    <h1 class="font-display font-black text-3xl sm:text-4xl text-white">Page Not Found</h1>
+    <p class="text-sm text-white/70 leading-relaxed">
+      The page you are looking for does not exist or may have been moved.
+    </p>
+    <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+      <a href="/" class="bg-[#A3FF12] text-[#0B0D12] font-bold text-sm px-6 py-3 rounded-full hover:bg-[#92fa05] transition-colors">
+        Back to Home
+      </a>
+      <a href="/collections" class="bg-white/10 border border-white/15 text-white font-semibold text-sm px-6 py-3 rounded-full hover:bg-white/15 transition-colors">
+        Browse Catalog
+      </a>
+    </div>
+  </main>
 </body>
 </html>

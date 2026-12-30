@@ -34,7 +34,7 @@
     }
   </style>
 </head>
-<body class="bg-[#FAF9F6] text-[#0B0D12] selection:bg-[#A3FF12] selection:text-[#0B0D12] min-h-screen flex flex-col justify-between font-sans">
+<body class="ac-page text-[#0F172A] selection:bg-[#A3FF12] selection:text-[#0B0D12] min-h-screen flex flex-col justify-between font-sans">
 
   <!-- =========================================================================
        1. TOP ANNOUNCEMENT BAR (Exact match to reference)
@@ -74,30 +74,13 @@
         </div>
       </div>
 
-      <!-- Right location selector -->
-      <div class="relative">
-        <button id="city-selector-trigger" class="flex items-center gap-1.5 text-xs font-semibold hover:text-[#A3FF12] transition-colors">
-          <svg class="w-3.5 h-3.5 text-white/70" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-          </svg>
-          <span id="city-current-name">Bangalore</span>
-          <svg class="w-3.5 h-3.5 text-white/60 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-          </svg>
-        </button>
-
-        <!-- City Dropdown Menu -->
-        <div id="city-selector-menu" class="hidden absolute right-0 mt-2 w-40 bg-[#121620] border border-white/10 rounded-lg shadow-2xl py-1 text-xs z-50">
-          <button data-city="Bangalore" class="w-full text-left px-3 py-1.5 hover:bg-[#A3FF12]/10 hover:text-[#A3FF12] transition-colors flex items-center justify-between">
-            <span data-cms="global.topbar.span-bangalore">Bangalore</span>
-            <span class="text-[10px] text-[#A3FF12] font-bold" data-cms="global.topbar.span-25m-fast">25m Fast</span>
-          </button>
-          <button data-city="Mumbai" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-mumbai">Mumbai</button>
-          <button data-city="Delhi NCR" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-delhi-ncr">Delhi NCR</button>
-          <button data-city="Hyderabad" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-hyderabad">Hyderabad</button>
-          <button data-city="Chennai" class="w-full text-left px-3 py-1.5 hover:bg-white/5 transition-colors" data-cms="global.topbar.button-chennai">Chennai</button>
-        </div>
-      </div>
+      <!-- Right Header Email -->
+      <a id="header-email-link" href="mailto:infovapes@gmail.com" class="flex items-center gap-1.5 text-xs font-semibold text-white/85 hover:text-[#A3FF12] transition-colors whitespace-nowrap" data-cms-href="global.topbar.email.href">
+        <svg class="w-3.5 h-3.5 text-[#A3FF12] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+        <span id="header-email-text" data-cms="global.topbar.email">infovapes@gmail.com</span>
+      </a>
 
     </div>
   </div>
@@ -193,42 +176,81 @@
 
   <main class="flex-grow">
 
-    <section class="co-hero">
-      <div class="max-w-[1240px] mx-auto px-4 sm:px-8 relative z-10 py-10 sm:py-12">
-        <nav class="post-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span class="text-white/80">My account</span></nav>
-        <h1 id="ac-title" class="font-display font-bold text-3xl sm:text-4xl text-white tracking-tight">My <span class="text-[#A3FF12]">Account</span></h1>
-        <p id="ac-sub" class="text-[#B8C0CF] mt-3">Log in to track orders, save your address and use your personal coupons.</p>
+    <!-- Compact Personalized Welcome Strip -->
+    <section class="ac-welcome-strip">
+      <div class="max-w-[1240px] mx-auto px-4 sm:px-8 ac-welcome-inner">
+        <div>
+          <nav class="ac-crumbs" aria-label="Breadcrumb">
+            <a href="/">Home</a>
+            <span aria-hidden="true">/</span>
+            <span>My Account</span>
+          </nav>
+          <h1 id="ac-title" class="ac-welcome-title">My Account</h1>
+          <p id="ac-sub" class="ac-welcome-sub">Manage your personal details, order tracking, saved addresses, and security preferences.</p>
+        </div>
+        <div class="ac-welcome-meta" id="ac-welcome-meta" hidden>
+          <span class="ac-status-chip"><i></i><span id="ac-member-chip">Signed in</span></span>
+        </div>
       </div>
     </section>
 
-    <section class="co-body">
-      <div class="max-w-[1240px] mx-auto px-4 sm:px-8 py-10 sm:py-14">
+    <section class="ac-shell">
+      <div class="max-w-[1240px] mx-auto px-4 sm:px-8">
 
-        <p id="ac-loading" class="text-gray-500 text-center py-16">Loading…</p>
+        <div id="ac-loading" class="ac-dash" aria-live="polite">
+          <div class="ac-card" style="height:240px;"><div class="ac-skeleton"></div></div>
+          <div style="display:grid;gap:14px;">
+            <div class="ac-kpi-grid">
+              <div class="ac-skeleton"></div><div class="ac-skeleton"></div><div class="ac-skeleton"></div><div class="ac-skeleton"></div>
+            </div>
+            <div class="ac-skeleton" style="height:180px;"></div>
+          </div>
+        </div>
 
         <!-- ============ Logged out: login / sign-up ============ -->
         <div id="ac-auth" class="ac-auth" hidden>
+          <div id="ac-demo-hint" class="ac-notice-bar" hidden></div>
           <div class="ac-tabs" role="tablist">
-            <button type="button" role="tab" class="on" data-tab="login" aria-selected="true">Log in</button>
+            <button type="button" role="tab" class="on" data-tab="login" aria-selected="true">Sign in</button>
             <button type="button" role="tab" data-tab="register" aria-selected="false">Create account</button>
           </div>
 
-          <form id="ac-login" class="co-card ac-form" novalidate>
-            <h2 class="ac-h">Welcome back</h2>
-            <label class="co-f">Email<input name="email" type="email" autocomplete="email" required></label>
-            <label class="co-f">Password<input name="password" type="password" autocomplete="current-password" required></label>
+          <form id="ac-login" class="ac-card ac-form" novalidate>
+            <div>
+              <h2 class="ac-h">Sign in to your account</h2>
+              <p class="ac-small mt-1">Access your profile, order tracking, saved addresses, and notifications.</p>
+            </div>
+            <label class="co-f">Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+            <label class="co-f">Password
+              <span class="ac-pw-wrap">
+                <input name="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+                <button type="button" class="ac-pw-toggle" aria-label="Toggle password visibility" data-pw-toggle>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                </button>
+              </span>
+            </label>
             <p class="co-error" role="alert" hidden></p>
-            <button type="submit" class="co-place">Log in<span>→</span></button>
-            <p class="ac-small">Forgot your password? Message us on WhatsApp and we’ll help you reset it.</p>
+            <button type="submit" class="co-place">Sign in<span>→</span></button>
+            <p class="ac-small">Need help signing in? Reach us on the <a href="/contact" class="underline font-semibold text-[#7C3AED]">Contact page</a>.</p>
           </form>
 
-          <form id="ac-register" class="co-card ac-form" novalidate hidden>
-            <h2 class="ac-h">Create your account</h2>
+          <form id="ac-register" class="ac-card ac-form" novalidate hidden>
+            <div>
+              <h2 class="ac-h">Create an account</h2>
+              <p class="ac-small mt-1">Register once to manage addresses, track orders, and review account history.</p>
+            </div>
             <div class="co-form-grid">
-              <label class="co-f">Full name<input name="name" autocomplete="name" required maxlength="120"></label>
+              <label class="co-f">Full name<input name="name" autocomplete="name" required maxlength="120" placeholder="Your full name"></label>
               <label class="co-f">Mobile number<input name="phone" type="tel" autocomplete="tel" required maxlength="16" placeholder="10-digit mobile"></label>
-              <label class="co-f wide">Email<input name="email" type="email" autocomplete="email" required maxlength="190"></label>
-              <label class="co-f wide">Password <span>(at least 8 characters)</span><input name="password" type="password" autocomplete="new-password" required minlength="8"></label>
+              <label class="co-f wide">Email address<input name="email" type="email" autocomplete="email" required maxlength="190" placeholder="you@example.com"></label>
+              <label class="co-f wide">Password <span>(at least 8 characters)</span>
+                <span class="ac-pw-wrap">
+                  <input name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="Minimum 8 characters">
+                  <button type="button" class="ac-pw-toggle" aria-label="Toggle password visibility" data-pw-toggle>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                  </button>
+                </span>
+              </label>
             </div>
             <label class="co-age"><input type="checkbox" name="age_confirmed" required><span>I confirm I am <b>18 years or older</b>.</span></label>
             <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="co-hp">
@@ -237,32 +259,138 @@
           </form>
 
           <ul class="ac-perks">
-            <li><b>📦</b>Track every order</li>
-            <li><b>🏷️</b>Personal coupons</li>
-            <li><b>⚡</b>Faster checkout</li>
+            <li>
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1"/></svg>
+              <span>Order tracking</span>
+            </li>
+            <li>
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>Saved addresses</span>
+            </li>
+            <li>
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              <span>Account security</span>
+            </li>
           </ul>
         </div>
 
         <!-- ============ Logged in: dashboard ============ -->
         <div id="ac-dash" class="ac-dash" hidden>
           <aside class="ac-side">
-            <div class="co-card ac-hello">
+            <div class="ac-hello">
               <span class="ac-avatar" id="ac-avatar">V</span>
-              <div><b id="ac-name"></b><small id="ac-email"></small></div>
+              <div class="ac-hello-meta">
+                <b id="ac-name"></b>
+                <small id="ac-email"></small>
+              </div>
+              <span id="ac-demo-pill" class="ac-tag" hidden>Test</span>
             </div>
-            <nav class="ac-nav" role="tablist">
-              <button type="button" class="on" data-pane="orders">My orders</button>
-              <button type="button" data-pane="coupons">My coupons</button>
-              <button type="button" data-pane="profile">Profile &amp; address</button>
-              <button type="button" data-pane="password">Change password</button>
-              <button type="button" id="ac-logout" class="ac-logout">Log out</button>
+
+            <button type="button" id="ac-mobile-nav-toggle" class="ac-mobile-nav-toggle" aria-expanded="false" aria-controls="ac-sidebar-nav">
+              <span class="flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <span id="ac-mobile-active-label">My orders</span>
+              </span>
+              <svg class="ac-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+
+            <nav id="ac-sidebar-nav" class="ac-nav is-collapsed" role="tablist" aria-label="Customer account sections">
+              <div class="ac-nav-group">Account</div>
+              <button type="button" data-pane="profile">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                <span>My profile</span>
+              </button>
+              <button type="button" data-pane="addresses">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span>Saved addresses</span>
+              </button>
+              <button type="button" data-pane="wishlist">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                <span>Wishlist</span>
+              </button>
+              <button type="button" data-pane="coupons">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                <span>My coupons</span>
+              </button>
+
+              <div class="ac-nav-group">Activity</div>
+              <button type="button" class="on" data-pane="orders">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                <span>My orders</span>
+              </button>
+              <button type="button" data-pane="tracking">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a2 2 0 104 0m-4 0a2 2 0 114 0m-10 0a2 2 0 104 0m-4 0a2 2 0 114 0"/></svg>
+                <span>Order tracking</span>
+              </button>
+              <button type="button" data-pane="history">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>Order history</span>
+              </button>
+              <button type="button" data-pane="notifications" class="ac-nav-notif">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                <span>Notifications</span>
+                <span id="ac-notif-badge" class="ac-notif-badge" hidden>0</span>
+              </button>
+
+              <div class="ac-nav-group">Security</div>
+              <button type="button" data-pane="settings">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span>Account settings</span>
+              </button>
+              <button type="button" data-pane="password">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                <span>Change password</span>
+              </button>
+              <div class="ac-nav-divider"></div>
+              <button type="button" id="ac-logout" class="ac-logout">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                <span>Log out</span>
+              </button>
             </nav>
           </aside>
 
           <div class="ac-panes">
+            <div id="ac-dash-demo-note" class="ac-notice-bar" hidden></div>
+
+            <!-- Dashboard Overview Summary Cards (live authenticated metrics) -->
+            <div id="ac-overview-stats" class="ac-kpi-grid" aria-label="Account summary metrics">
+              <button type="button" class="ac-kpi" data-jump-pane="orders">
+                <div class="ac-kpi-top">
+                  <span class="ac-kpi-label">Orders</span>
+                  <span class="ac-kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg></span>
+                </div>
+                <b class="ac-kpi-val" id="ac-kpi-orders">—</b>
+              </button>
+              <button type="button" class="ac-kpi" data-jump-pane="history">
+                <div class="ac-kpi-top">
+                  <span class="ac-kpi-label">Completed</span>
+                  <span class="ac-kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+                </div>
+                <b class="ac-kpi-val" id="ac-kpi-completed">—</b>
+              </button>
+              <button type="button" class="ac-kpi" data-jump-pane="addresses">
+                <div class="ac-kpi-top">
+                  <span class="ac-kpi-label">Addresses</span>
+                  <span class="ac-kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
+                </div>
+                <b class="ac-kpi-val" id="ac-kpi-addresses">—</b>
+              </button>
+              <button type="button" class="ac-kpi" data-jump-pane="notifications">
+                <div class="ac-kpi-top">
+                  <span class="ac-kpi-label">Notifications</span>
+                  <span class="ac-kpi-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></span>
+                </div>
+                <b class="ac-kpi-val" id="ac-kpi-notifications">—</b>
+              </button>
+            </div>
+
+            <!-- 1. My Orders -->
             <div class="ac-pane" data-pane="orders">
-              <div class="co-card ac-order-tools">
-                <input id="ac-order-filter" type="search" placeholder="Track by Order # or product name…" class="ac-search-input" />
+              <div class="ac-card ac-order-tools">
+                <div class="ac-search-wrap">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                  <input id="ac-order-filter" type="search" placeholder="Search by Order # or product name…" class="ac-search-input" />
+                </div>
                 <div class="ac-status-pills" role="group" aria-label="Filter orders by status">
                   <button type="button" class="on" data-status="all">All</button>
                   <button type="button" data-status="active">In Progress</button>
@@ -273,40 +401,250 @@
               <div id="ac-orders" class="ac-orders"></div>
             </div>
 
-            <div class="ac-pane" data-pane="coupons" hidden>
-              <div id="ac-coupons" class="ac-coupons"></div>
+            <!-- 2. Order Tracking -->
+            <div class="ac-pane" data-pane="tracking" hidden>
+              <div class="ac-card ac-track-box">
+                <div class="ac-prof-head">
+                  <div>
+                    <h2 class="ac-h">Order tracking</h2>
+                    <p class="ac-small">Inspect milestone progress for any order linked to your account.</p>
+                  </div>
+                </div>
+                <form id="ac-track-form" class="ac-track-lookup" novalidate>
+                  <input id="ac-track-input" type="search" placeholder="Enter Order # (e.g. VH261202...)" class="ac-search-input" />
+                  <select id="ac-track-select" class="ac-search-input" aria-label="Select order to track"></select>
+                  <button type="submit" class="ac-btn-primary">Track order</button>
+                </form>
+                <div id="ac-track-result"></div>
+              </div>
             </div>
 
-            <form class="ac-pane co-card" data-pane="profile" id="ac-profile" novalidate hidden>
-              <h2 class="ac-h">Profile &amp; delivery address</h2>
-              <p class="ac-small">Saved here, it’s filled in automatically at checkout.</p>
-              <div class="co-form-grid">
-                <label class="co-f">Full name<input name="name" autocomplete="name" required maxlength="120"></label>
-                <label class="co-f">Mobile number<input name="phone" type="tel" autocomplete="tel" required maxlength="16"></label>
-                <label class="co-f wide">Delivery address<textarea name="address" rows="3" maxlength="600" autocomplete="street-address"></textarea></label>
-                <label class="co-f">Area<input name="area" maxlength="120" list="co-areas"></label>
+            <!-- 3. Order History -->
+            <div class="ac-pane" data-pane="history" hidden>
+              <div id="ac-history"></div>
+            </div>
+
+            <!-- 4. My Profile (Personal Info Separated from Saved Addresses) -->
+            <div class="ac-pane ac-profile-grid" data-pane="profile" hidden>
+              <form class="ac-card" id="ac-profile" novalidate>
+                <div class="ac-card-head">
+                  <div>
+                    <h2 class="ac-h">Personal information</h2>
+                    <p class="ac-small">Your account identity and verified contact phone number.</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span id="ac-profile-state" class="ac-state-pill">Up to date</span>
+                    <button type="button" id="ac-profile-edit-btn" class="ac-btn-ghost">Edit</button>
+                  </div>
+                </div>
+                <div class="co-form-grid">
+                  <label class="co-f">Full name<input name="name" autocomplete="name" required maxlength="120" readonly></label>
+                  <label class="co-f">Mobile number<input name="phone" type="tel" autocomplete="tel" required maxlength="16" readonly></label>
+                  <label class="co-f wide">Email address <span>(account identifier)</span><input name="email" type="email" readonly></label>
+                </div>
+                <p class="co-error" role="alert" hidden></p>
+                <div id="ac-profile-actions" class="ac-form-actions" hidden>
+                  <button type="submit" class="ac-btn-primary">Save changes</button>
+                  <button type="button" id="ac-profile-cancel-btn" class="ac-btn-ghost">Cancel</button>
+                </div>
+              </form>
+
+              <div class="ac-card" id="ac-profile-addr-card">
+                <div class="ac-prof-head mb-3">
+                  <div>
+                    <h3 class="ac-h">Default address</h3>
+                    <p class="ac-small">Addresses are managed separately in Saved Addresses to prevent duplicates.</p>
+                  </div>
+                  <button type="button" class="ac-btn-ghost" data-jump-pane="addresses">Manage addresses →</button>
+                </div>
+                <div id="ac-profile-addr-preview" class="ac-addr-preview-box"></div>
               </div>
-              <datalist id="co-areas"><option value="Indiranagar"><option value="Koramangala"><option value="HSR Layout"><option value="Whitefield"><option value="Marathahalli"><option value="BTM Layout"><option value="Jayanagar"><option value="JP Nagar"><option value="Electronic City"><option value="Bellandur"><option value="Hebbal"><option value="Malleshwaram"></datalist>
+
+              <div class="ac-card ac-profile-summary" id="ac-profile-orders"></div>
+            </div>
+
+            <!-- 5. Saved Addresses -->
+            <div class="ac-pane" data-pane="addresses" hidden>
+              <div class="ac-card">
+                <div class="ac-prof-head mb-3">
+                  <div>
+                    <h2 class="ac-h">Saved addresses</h2>
+                    <p class="ac-small">Manage your saved delivery addresses and default selection.</p>
+                  </div>
+                </div>
+                <div id="ac-addresses-list" class="ac-addr-grid"></div>
+              </div>
+              <form id="ac-addr-form" class="ac-card mt-4" novalidate>
+                <h3 class="ac-h mb-3">Add new address</h3>
+                <div class="co-form-grid">
+                  <label class="co-f">Label (e.g. Home, Work)<input name="label" maxlength="40" placeholder="Home" required></label>
+                  <label class="co-f">Recipient name<input name="name" maxlength="120" required></label>
+                  <label class="co-f">Mobile number<input name="phone" type="tel" maxlength="16" placeholder="10-digit mobile" required></label>
+                  <label class="co-f">Pincode<input name="pincode" maxlength="6" placeholder="560038"></label>
+                  <label class="co-f wide">Street &amp; building<textarea name="address" rows="2" maxlength="600" required></textarea></label>
+                  <label class="co-f wide">Area / Locality<input name="area" maxlength="120" list="co-areas" required></label>
+                </div>
+                <datalist id="co-areas"><option value="Indiranagar"><option value="Koramangala"><option value="HSR Layout"><option value="Whitefield"><option value="Marathahalli"><option value="BTM Layout"><option value="Jayanagar"><option value="JP Nagar"><option value="Electronic City"><option value="Bellandur"><option value="Hebbal"><option value="Malleshwaram"></datalist>
+                <label class="co-age mt-3"><input type="checkbox" name="is_default"><span>Set as default delivery address</span></label>
+                <p class="co-error" role="alert" hidden></p>
+                <div class="ac-form-actions">
+                  <button type="submit" class="ac-btn-primary">Add address</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- 6. Wishlist -->
+            <div class="ac-pane" data-pane="wishlist" hidden>
+              <div class="ac-card">
+                <div class="ac-prof-head mb-4">
+                  <div>
+                    <h2 class="ac-h">Saved wishlist</h2>
+                    <p class="ac-small">Catalog items bookmarked in this browser for specification review.</p>
+                  </div>
+                  <button type="button" id="ac-wishlist-clear" class="ac-btn-ghost" hidden>Clear wishlist</button>
+                </div>
+                <div id="ac-wishlist-grid" class="ac-wish-grid"></div>
+              </div>
+            </div>
+
+            <!-- 7. Account Settings -->
+            <form class="ac-pane ac-card" data-pane="settings" id="ac-settings-form" novalidate hidden>
+              <div class="ac-card-head">
+                <div>
+                  <h2 class="ac-h">Account settings</h2>
+                  <p class="ac-small">Manage city preferences and in-app notification controls.</p>
+                </div>
+                <span id="ac-settings-state" class="ac-state-pill">Saved</span>
+              </div>
+              <div class="ac-settings-list">
+                <label class="co-f">Preferred city
+                  <select name="preferred_city">
+                    <option value="Bangalore">Bangalore</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Delhi NCR">Delhi NCR</option>
+                    <option value="Hyderabad">Hyderabad</option>
+                    <option value="Chennai">Chennai</option>
+                  </select>
+                </label>
+                <label class="co-f">Currency display
+                  <input name="currency" value="INR (₹)" readonly>
+                </label>
+              </div>
+              <div class="ac-toggles">
+                <label class="ac-toggle-row">
+                  <input type="checkbox" name="inapp_order_alerts" checked>
+                  <span><b>In-app order milestone updates</b><small>Show order status alerts inside the Notifications tab.</small></span>
+                </label>
+                <label class="ac-toggle-row">
+                  <input type="checkbox" name="inapp_security_alerts" checked>
+                  <span><b>In-app security &amp; session alerts</b><small>Record login and password update notifications in your feed.</small></span>
+                </label>
+                <label class="ac-toggle-row">
+                  <input type="checkbox" name="email_digest_sim">
+                  <span><b>Summary preference (Local session only)</b><small>Stored locally in database; external outbound mail remains disabled.</small></span>
+                </label>
+                <div class="ac-toggle-row opacity-70">
+                  <input type="checkbox" disabled>
+                  <span><b>External SMS &amp; WhatsApp alerts (Disabled)</b><small>Automated outbound alert gateways are not configured on this server.</small></span>
+                </div>
+              </div>
               <p class="co-error" role="alert" hidden></p>
-              <button type="submit" class="co-btn-lime mt-4">Save details</button>
+              <div class="ac-form-actions">
+                <button type="submit" class="ac-btn-primary">Save settings</button>
+              </div>
             </form>
 
-            <div class="ac-pane co-card ac-profile-summary" data-pane="profile" id="ac-profile-orders" hidden></div>
+            <!-- 8. Notifications -->
+            <div class="ac-pane" data-pane="notifications" hidden>
+              <div class="ac-card">
+                <div class="ac-prof-head mb-4">
+                  <div>
+                    <h2 class="ac-h">Notifications</h2>
+                    <p class="ac-small">In-app order and security activity logs for your account.</p>
+                  </div>
+                  <button type="button" id="ac-notif-read-all" class="ac-btn-ghost">Mark all read</button>
+                </div>
+                <div id="ac-notifications-list" class="ac-notif-list"></div>
+              </div>
+            </div>
 
-            <form class="ac-pane co-card" data-pane="password" id="ac-password" novalidate hidden>
-              <h2 class="ac-h">Change password</h2>
+            <!-- 9. My Coupons -->
+            <div class="ac-pane" data-pane="coupons" hidden>
+              <div class="ac-card">
+                <div class="ac-prof-head mb-4">
+                  <div>
+                    <h2 class="ac-h">My coupons</h2>
+                    <p class="ac-small">Account vouchers and promotional eligibility status.</p>
+                  </div>
+                </div>
+                <div id="ac-coupons-notice"></div>
+                <div id="ac-coupons" class="ac-coupons"></div>
+              </div>
+            </div>
+
+            <!-- 10. Change Password -->
+            <form class="ac-pane ac-card" data-pane="password" id="ac-password" novalidate hidden>
+              <div class="ac-card-head">
+                <div>
+                  <h2 class="ac-h">Change password</h2>
+                  <p class="ac-small">Use at least 8 characters and keep your account credentials unique.</p>
+                </div>
+              </div>
               <div class="co-form-grid">
-                <label class="co-f wide">Current password<input name="current" type="password" autocomplete="current-password" required></label>
-                <label class="co-f wide">New password <span>(at least 8 characters)</span><input name="password" type="password" autocomplete="new-password" required minlength="8"></label>
+                <label class="co-f wide">Current password
+                  <span class="ac-pw-wrap">
+                    <input name="current" type="password" autocomplete="current-password" required>
+                    <button type="button" class="ac-pw-toggle" aria-label="Toggle password visibility" data-pw-toggle>
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                    </button>
+                  </span>
+                </label>
+                <label class="co-f">New password <span>(at least 8 chars)</span>
+                  <span class="ac-pw-wrap">
+                    <input name="password" type="password" autocomplete="new-password" required minlength="8">
+                    <button type="button" class="ac-pw-toggle" aria-label="Toggle password visibility" data-pw-toggle>
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                    </button>
+                  </span>
+                </label>
+                <label class="co-f">Confirm new password
+                  <span class="ac-pw-wrap">
+                    <input name="password_confirm" type="password" autocomplete="new-password" required minlength="8">
+                    <button type="button" class="ac-pw-toggle" aria-label="Toggle password visibility" data-pw-toggle>
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                    </button>
+                  </span>
+                </label>
               </div>
               <p class="co-error" role="alert" hidden></p>
-              <button type="submit" class="co-btn-lime mt-4">Change password</button>
+              <div class="ac-form-actions">
+                <button type="submit" class="ac-btn-primary">Update password</button>
+              </div>
             </form>
           </div>
         </div>
 
       </div>
     </section>
+
+    <!-- Logout Confirmation Modal -->
+    <div id="ac-logout-modal" class="ac-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ac-logout-title" hidden>
+      <div class="ac-modal">
+        <div class="flex items-start gap-3">
+          <div class="ac-kpi-icon" style="background:#FFF1F2;border-color:#FECDD3;color:#BE123C;width:36px;height:36px;">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          </div>
+          <div>
+            <h2 id="ac-logout-title" class="ac-h">Sign out of your account?</h2>
+            <p class="ac-small mt-1">You will need to sign back in to view orders, addresses, or account settings.</p>
+          </div>
+        </div>
+        <div class="ac-modal-actions">
+          <button type="button" id="ac-logout-cancel" class="ac-btn-ghost">Cancel</button>
+          <button type="button" id="ac-logout-confirm" class="ac-btn-danger">Sign out</button>
+        </div>
+      </div>
+    </div>
   </main>
 
   <footer id="site-footer" class="light-zone relative bg-gradient-to-b from-[#F6F8FC] via-[#FFFFFF] to-[#EFF2F8] text-[#0B0D12] pt-16 sm:pt-20 overflow-hidden border-t border-gray-200/80">

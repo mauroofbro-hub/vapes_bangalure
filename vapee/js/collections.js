@@ -8,7 +8,40 @@ document.addEventListener('DOMContentLoaded', () => {
   initCollections();
 });
 
-function initCollections() {
+function vhColEsc(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function vhColImg(src) {
+  if (!src) return '/assets/pods.webp';
+  return /^(https?:)?\//.test(src) ? src : '/' + src;
+}
+
+function vhColCommercial() {
+  return !(window.VH_SHOP && window.VH_SHOP.commercialEnabled === false);
+}
+
+function getUniqueCatalog() {
+  const src = (typeof PRODUCTS_DATA !== 'undefined' && Array.isArray(PRODUCTS_DATA)) ? PRODUCTS_DATA : [];
+  const seen = new Set();
+  return src.filter((p) => {
+    if (!p || !p.id) return false;
+    const k = String(p.id).toLowerCase();
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
+async function initCollections() {
+  if (typeof window.VH_LOAD_CATALOG === 'function') {
+    await window.VH_LOAD_CATALOG();
+  }
   if (typeof PRODUCTS_DATA === 'undefined') {
     console.error('PRODUCTS_DATA not loaded!');
     return;
@@ -68,30 +101,59 @@ function initCollections() {
   const btnMobileClearAll = document.getElementById('btn-mobile-clear-all');
   const btnMobileApplyNow = document.getElementById('btn-mobile-apply-now');
 
-  // Sync sidebar brand & high-puff counts with actual PRODUCTS_DATA
-  const NAMED_BRANDS = ['elf bar', 'caliburn', 'lost mary', 'oxva'];
+  // Sync sidebar category, brand, price & high-puff counts with actual PRODUCTS_DATA
+  const NAMED_BRANDS = ['elf bar', 'caliburn', 'uwell', 'lost mary', 'oxva'];
   function matchesNamedOrOtherBrand(itemBrand, selectedList) {
     const norm = (itemBrand || '').trim().toLowerCase();
     return selectedList.some(sel => {
       const s = sel.trim().toLowerCase();
       if (s === 'others') return !NAMED_BRANDS.includes(norm);
+      if (s === 'caliburn') return norm === 'caliburn' || norm === 'uwell';
       return norm === s;
     });
   }
 
-  brandCheckboxes.forEach(cb => {
-    const label = cb.closest('label');
-    const countEl = label ? label.querySelector('span.text-gray-400') : null;
-    if (countEl) {
-      const cnt = PRODUCTS_DATA.filter(item => matchesNamedOrOtherBrand(item.brand, [cb.value])).length;
-      countEl.textContent = `(${cnt})`;
+  function refreshSidebarCounts() {
+    const list = getUniqueCatalog();
+    document.querySelectorAll('input[name="filter-cat"]').forEach(rb => {
+      const label = rb.closest('label');
+      const countEl = label ? label.querySelector('span.text-gray-400') : null;
+      if (countEl) {
+        const cnt = rb.value === 'all'
+          ? list.length
+          : list.filter(item => item.category === rb.value).length;
+        countEl.textContent = `(${cnt})`;
+      }
+    });
+
+    document.querySelectorAll('input[name="filter-price"]').forEach(rb => {
+      const label = rb.closest('label');
+      const countEl = label ? label.querySelector('span.text-gray-400') : null;
+      if (countEl) {
+        let cnt = list.length;
+        if (rb.value === 'under-1500') cnt = list.filter(i => i.price < 1500).length;
+        else if (rb.value === '1500-2500') cnt = list.filter(i => i.price >= 1500 && i.price <= 2500).length;
+        else if (rb.value === '2500-3500') cnt = list.filter(i => i.price > 2500 && i.price <= 3500).length;
+        else if (rb.value === 'above-3500') cnt = list.filter(i => i.price > 3500).length;
+        countEl.textContent = `(${cnt})`;
+      }
+    });
+
+    brandCheckboxes.forEach(cb => {
+      const label = cb.closest('label');
+      const countEl = label ? label.querySelector('span.text-gray-400') : null;
+      if (countEl) {
+        const cnt = list.filter(item => matchesNamedOrOtherBrand(item.brand, [cb.value])).length;
+        countEl.textContent = `(${cnt})`;
+      }
+    });
+    const highPuffCountEl = document.getElementById('high-puff-count');
+    if (highPuffCountEl) {
+      const hpCnt = list.filter(item => getPuffCount(item) >= 10000).length;
+      highPuffCountEl.textContent = `(${hpCnt})`;
     }
-  });
-  const highPuffCountEl = document.getElementById('high-puff-count');
-  if (highPuffCountEl) {
-    const hpCnt = PRODUCTS_DATA.filter(item => getPuffCount(item) >= 10000).length;
-    highPuffCountEl.textContent = `(${hpCnt})`;
   }
+  refreshSidebarCounts();
 
   // 1. Check URL parameters for initial category, puffs, or search
   const urlParams = new URLSearchParams(window.location.search);
@@ -407,7 +469,7 @@ function initCollections() {
 
   // 9. Filter Logic
   function getFilteredProducts() {
-    let list = PRODUCTS_DATA.slice();
+    let list = getUniqueCatalog();
 
     // A. Category Filter
     if (state.selectedCategory !== 'all') {
@@ -538,125 +600,133 @@ function initCollections() {
     renderPagination(totalPages);
   }
 
-  // 11. Render Single Product Card (Exact match to Reference 1)
+  // 11. Render Single Product Card
   function renderProductCard(item, mode) {
     const isWishlisted = checkIfWishlisted(item.id);
-    const detailUrl = `/products/${item.slug}`;
+    const detailUrl = `/products/${encodeURIComponent(item.slug || item.id)}`;
+    const commercialOn = vhColCommercial();
+    const waNum = String((window.VH_SHOP && window.VH_SHOP.whatsapp) || '919876543210').replace(/\D/g, '') || '919876543210';
+    const waHref = `https://wa.me/${waNum}?text=${encodeURIComponent(`Hi VapeHouse, I would like to order: ${item.name} (₹${Number(item.price || 0)})`)}`;
+    const showOld = commercialOn && item.originalPrice && item.originalPrice > item.price;
 
-    // Badge styling
+    // Badge styling (suppress promotional discount tags when commercial is disabled)
     let badgeHtml = '';
-    if (item.badge) {
+    const isPromoBadge = typeof item.badge === 'string' && /off|sale|deal/i.test(item.badge);
+    if (item.badge && (commercialOn || !isPromoBadge)) {
       if (item.badge === 'Best Seller' || item.badge === 'Trending') {
-        badgeHtml = `<span class="bg-[#E9FCD4] text-[#2F6803] text-[10px] font-black uppercase px-2.5 py-1 rounded-full border border-[#A3FF12]/40 tracking-wider">${item.badge}</span>`;
+        badgeHtml = `<span class="bg-[#E9FCD4] text-[#2F6803] text-[10px] font-black uppercase px-2.5 py-1 rounded-full border border-[#A3FF12]/40 tracking-wider">${vhColEsc(item.badge)}</span>`;
       } else if (item.badge === 'New Arrival') {
-        badgeHtml = `<span class="bg-[#EFF6FF] text-[#1D4ED8] text-[10px] font-black uppercase px-2.5 py-1 rounded-full border border-blue-200 tracking-wider">${item.badge}</span>`;
+        badgeHtml = `<span class="bg-[#EFF6FF] text-[#1D4ED8] text-[10px] font-black uppercase px-2.5 py-1 rounded-full border border-blue-200 tracking-wider">${vhColEsc(item.badge)}</span>`;
       } else {
-        badgeHtml = `<span class="bg-gray-100 text-gray-700 text-[10px] font-bold px-2 py-0.5 rounded-full">${item.badge}</span>`;
+        badgeHtml = `<span class="bg-gray-100 text-gray-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full">${vhColEsc(item.badge)}</span>`;
       }
+    } else if (item.categoryLabel) {
+      badgeHtml = `<span class="bg-gray-100 text-gray-600 text-[10px] font-bold px-2.5 py-0.5 rounded-full">${vhColEsc(item.categoryLabel)}</span>`;
     }
 
-    // Ambient glow colors based on item
     const glowClass = item.glowColor === 'purple' 
       ? 'from-purple-100/60 to-transparent' 
       : (item.glowColor === 'cyan' ? 'from-cyan-100/60 to-transparent' : 'from-lime-100/60 to-transparent');
 
     if (mode === 'grid') {
       return `
-        <div class="product-card-hover group bg-white rounded-2xl border border-gray-200/80 p-5 flex flex-col justify-between relative shadow-sm hover:border-[#8B00FF]/30 transition-all" data-id="${item.id}">
+        <div class="product-card-hover group bg-white rounded-2xl border border-gray-200/80 p-5 flex flex-col justify-between h-full relative shadow-sm hover:border-[#8B00FF]/30 transition-all" data-id="${vhColEsc(item.id)}">
           
-          <!-- Top Row: Badge & Wishlist Heart -->
-          <div class="flex items-center justify-between mb-2">
-            <div>${badgeHtml}</div>
-            <button class="btn-card-wishlist p-1.5 text-gray-400 hover:text-red-500 transition-colors" data-id="${item.id}" title="Add to Wishlist">
+          <div class="flex items-center justify-between gap-2 mb-2 min-h-[28px]">
+            <div class="min-w-0 truncate">${badgeHtml}</div>
+            <button class="btn-card-wishlist p-1.5 text-gray-400 hover:text-red-500 transition-colors flex-shrink-0" data-id="${vhColEsc(item.id)}" title="Add to Wishlist">
               <svg class="w-5 h-5 ${isWishlisted ? 'text-red-500 fill-red-500' : 'fill-none'}" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
               </svg>
             </button>
           </div>
 
-          <!-- Product Image Showcase with Glow -->
-          <a href="${detailUrl}" class="block my-2 relative py-4 flex items-center justify-center overflow-hidden cursor-pointer">
+          <a href="${detailUrl}" class="my-2 relative h-48 flex items-center justify-center overflow-hidden cursor-pointer rounded-xl bg-gray-50/70 p-3">
             <div class="absolute inset-0 bg-radial-gradient ${glowClass} rounded-full blur-xl opacity-60 group-hover:scale-110 transition-transform"></div>
-            <img src="${item.image}" alt="${item.name}" class="relative z-10 h-44 w-auto object-contain drop-shadow-md group-hover:scale-105 transition-transform duration-300" loading="lazy">
+            <img src="${vhColEsc(vhColImg(item.image))}" alt="${vhColEsc(item.name)}" class="relative z-10 max-h-full max-w-full object-contain drop-shadow-md group-hover:scale-105 transition-transform duration-300">
           </a>
 
-          <!-- Details & Pricing -->
-          <div class="space-y-2 pt-2">
-            <a href="${detailUrl}" class="block">
-              <h3 class="font-display font-black text-base text-[#0B0D12] group-hover:text-[#8B00FF] transition-colors leading-snug">
-                ${item.name}
-              </h3>
-            </a>
-
-            <!-- Rating Row -->
-            <div class="flex items-center gap-1.5 text-xs text-gray-500">
-              <svg class="w-3.5 h-3.5 text-amber-400 fill-current" viewBox="0 0 20 20">
-                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-              </svg>
-              <span class="font-bold text-[#0B0D12]">${item.rating}</span>
-              <span class="text-gray-400">(${item.reviewsCount})</span>
-            </div>
-
-            <!-- Price Row -->
-            <div class="flex items-center gap-2 pt-1">
-              <span class="font-display font-black text-lg text-[#0B0D12]">₹${item.price.toLocaleString('en-IN')}</span>
-              <span class="text-xs text-gray-400 line-through">₹${item.originalPrice.toLocaleString('en-IN')}</span>
-              <span class="bg-[#E9FCD4] text-[#2F6803] text-[10px] font-black px-2 py-0.5 rounded-full">${item.discount}</span>
-            </div>
-
-            <!-- Two Action Buttons (Exact Match to Reference 1) -->
-            <div class="space-y-2 pt-2">
-              <!-- Add to Cart (Dark Button) -->
-              <button class="btn-card-add-cart w-full bg-[#0B0D12] hover:bg-[#1e2330] text-white py-2.5 px-4 rounded-full text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95" data-id="${item.id}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-                <span>Add to Cart</span>
-              </button>
-
-              <!-- Order on WhatsApp (Neon Lime Button) -->
-              <a href="https://wa.me/919876543210?text=Hi%20VapeHouse,%20I%20would%20like%20to%20order:%20${encodeURIComponent(item.name)}%20(₹${item.price})" target="_blank" rel="noopener noreferrer" class="w-full bg-[#A3FF12] hover:bg-[#b3ff3b] text-[#0B0D12] py-2.5 px-4 rounded-full text-xs font-black flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95">
-                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.997.545 2.012.83 2.801.83h.005c3.18 0 5.767-2.586 5.768-5.766 0-3.18-2.587-5.767-5.778-5.767zm0 10.428c-.808 0-1.6-.217-2.291-.627l-.164-.097-1.701.446.454-1.658-.107-.17c-.451-.718-.689-1.554-.688-2.41 0-2.43 1.977-4.407 4.412-4.407 2.434 0 4.412 1.977 4.412 4.407 0 2.43-1.978 4.409-4.412 4.409z"/>
-                </svg>
-                <span>Order on WhatsApp</span>
+          <div class="space-y-2 pt-2 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500 truncate">${vhColEsc(item.brand || '')}${item.categoryLabel ? ' · ' + vhColEsc(item.categoryLabel) : ''}</div>
+              <a href="${detailUrl}" class="block mt-0.5">
+                <h3 class="font-display font-black text-base text-[#0B0D12] group-hover:text-[#8B00FF] transition-colors leading-snug line-clamp-2 min-h-[2.75rem]">
+                  ${vhColEsc(item.name)}
+                </h3>
               </a>
+
+              <div class="flex items-center gap-1.5 text-xs text-gray-500 mt-1.5">
+                <svg class="w-3.5 h-3.5 text-amber-400 fill-current" viewBox="0 0 20 20">
+                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                </svg>
+                <span class="font-bold text-[#0B0D12]">${vhColEsc(item.rating || '4.8')}</span>
+                ${item.reviewsCount ? `<span class="text-gray-400">(${vhColEsc(item.reviewsCount)})</span>` : ''}
+              </div>
             </div>
 
+            <div class="pt-1">
+              <div class="flex items-center gap-2 pb-2.5">
+                <span class="font-display font-black text-lg text-[#0B0D12]">₹${Number(item.price || 0).toLocaleString('en-IN')}</span>
+                ${showOld ? `<span class="text-xs text-gray-400 line-through">₹${Number(item.originalPrice).toLocaleString('en-IN')}</span>` : ''}
+                ${commercialOn && item.discount ? `<span class="bg-[#E9FCD4] text-[#2F6803] text-[10px] font-black px-2 py-0.5 rounded-full">${vhColEsc(item.discount)}</span>` : ''}
+              </div>
+
+              ${commercialOn ? `
+              <div class="space-y-2">
+                <button class="btn-card-add-cart w-full bg-[#0B0D12] hover:bg-[#1e2330] text-white py-2.5 px-4 rounded-full text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95" data-id="${vhColEsc(item.id)}">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                  </svg>
+                  <span>Add to Cart</span>
+                </button>
+                <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="w-full bg-[#A3FF12] hover:bg-[#b3ff3b] text-[#0B0D12] py-2.5 px-4 rounded-full text-xs font-black flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.997.545 2.012.83 2.801.83h.005c3.18 0 5.767-2.586 5.768-5.766 0-3.18-2.587-5.767-5.778-5.767zm0 10.428c-.808 0-1.6-.217-2.291-.627l-.164-.097-1.701.446.454-1.658-.107-.17c-.451-.718-.689-1.554-.688-2.41 0-2.43 1.977-4.407 4.412-4.407 2.434 0 4.412 1.977 4.412 4.407 0 2.43-1.978 4.409-4.412 4.409z"/>
+                  </svg>
+                  <span>Order on WhatsApp</span>
+                </a>
+              </div>` : `
+              <a href="${detailUrl}" class="w-full bg-gray-100 hover:bg-gray-200 text-[#0B0D12] py-2.5 px-4 rounded-full text-xs font-bold flex items-center justify-center gap-2 transition-all">
+                <span>View Specifications →</span>
+              </a>`}
+            </div>
           </div>
 
         </div>
       `;
     } else {
-      // List Mode
       return `
-        <div class="product-card-hover group bg-white rounded-2xl border border-gray-200/80 p-5 flex flex-col md:flex-row items-center justify-between gap-6 relative shadow-sm" data-id="${item.id}">
-          <div class="flex items-center gap-6">
+        <div class="product-card-hover group bg-white rounded-2xl border border-gray-200/80 p-5 flex flex-col md:flex-row items-center justify-between gap-6 relative shadow-sm" data-id="${vhColEsc(item.id)}">
+          <div class="flex items-center gap-5 w-full">
             <a href="${detailUrl}" class="w-28 h-28 relative flex items-center justify-center flex-shrink-0 bg-gray-50 rounded-xl p-2">
-              <img src="${item.image}" alt="${item.name}" class="h-24 w-auto object-contain">
+              <img src="${vhColEsc(vhColImg(item.image))}" alt="${vhColEsc(item.name)}" class="max-h-full max-w-full object-contain">
             </a>
-            <div class="space-y-1">
-              <div class="flex items-center gap-2">${badgeHtml}</div>
+            <div class="space-y-1 min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">${badgeHtml}<span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">${vhColEsc(item.brand || '')}</span></div>
               <a href="${detailUrl}">
-                <h3 class="font-display font-black text-lg text-[#0B0D12] group-hover:text-[#8B00FF] transition-colors">${item.name}</h3>
+                <h3 class="font-display font-black text-lg text-[#0B0D12] group-hover:text-[#8B00FF] transition-colors">${vhColEsc(item.name)}</h3>
               </a>
-              <p class="text-xs text-gray-500 max-w-md">${item.shortDescription}</p>
+              <p class="text-xs text-gray-500 max-w-md line-clamp-2">${vhColEsc(item.shortDescription)}</p>
               <div class="flex items-center gap-2 pt-1">
-                <span class="font-display font-black text-lg text-[#0B0D12]">₹${item.price.toLocaleString('en-IN')}</span>
-                <span class="text-xs text-gray-400 line-through">₹${item.originalPrice.toLocaleString('en-IN')}</span>
-                <span class="bg-[#E9FCD4] text-[#2F6803] text-[10px] font-bold px-2 py-0.5 rounded-full">${item.discount}</span>
+                <span class="font-display font-black text-lg text-[#0B0D12]">₹${Number(item.price || 0).toLocaleString('en-IN')}</span>
+                ${showOld ? `<span class="text-xs text-gray-400 line-through">₹${Number(item.originalPrice).toLocaleString('en-IN')}</span>` : ''}
+                ${commercialOn && item.discount ? `<span class="bg-[#E9FCD4] text-[#2F6803] text-[10px] font-bold px-2 py-0.5 rounded-full">${vhColEsc(item.discount)}</span>` : ''}
               </div>
             </div>
           </div>
 
           <div class="flex md:flex-col items-center gap-2 w-full md:w-48 flex-shrink-0">
-            <button class="btn-card-add-cart w-full bg-[#0B0D12] hover:bg-[#1e2330] text-white py-2.5 px-4 rounded-full text-xs font-bold flex items-center justify-center gap-2" data-id="${item.id}">
+            ${commercialOn ? `
+            <button class="btn-card-add-cart w-full bg-[#0B0D12] hover:bg-[#1e2330] text-white py-2.5 px-4 rounded-full text-xs font-bold flex items-center justify-center gap-2" data-id="${vhColEsc(item.id)}">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
               <span>Add to Cart</span>
             </button>
-            <a href="https://wa.me/919876543210?text=Hi%20VapeHouse,%20I%20would%20like%20to%20order:%20${encodeURIComponent(item.name)}%20(₹${item.price})" target="_blank" class="w-full bg-[#A3FF12] text-[#0B0D12] py-2.5 px-4 rounded-full text-xs font-black flex items-center justify-center gap-2">
+            <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="w-full bg-[#A3FF12] text-[#0B0D12] py-2.5 px-4 rounded-full text-xs font-black flex items-center justify-center gap-2">
               <span>Order on WhatsApp</span>
-            </a>
+            </a>` : `
+            <a href="${detailUrl}" class="w-full bg-gray-100 hover:bg-gray-200 text-[#0B0D12] py-2.5 px-4 rounded-full text-xs font-bold flex items-center justify-center gap-2">
+              <span>View Specifications →</span>
+            </a>`}
           </div>
         </div>
       `;
@@ -835,6 +905,6 @@ function initCollections() {
     }, 2800);
   }
 
-  // Initial Render
+  // Initial Render from single DB source (synced above)
   render();
 }
